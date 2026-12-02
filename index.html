@@ -1030,13 +1030,13 @@
             <h2 class="section-title">Comparte CineContexto</h2>
             <p class="section-lead">Escanea el código para abrir este sitio en tu celular y probar la cámara en Realidad Aumentada. También puedes descargarlo para proyectarlo en clase.</p>
             <div class="action-line" style="margin:1rem 0">
-              <a class="btn btn-cyan btn-sm" href="assets/CineContexto_QR_cinecontextoapp_v6.png" download="CineContexto_QR.png">Descargar QR en PNG</a>
+              <a class="btn btn-cyan btn-sm" href="assets/CineContexto_QR.png" download="CineContexto_QR.png">Descargar QR en PNG</a>
               <button class="btn btn-outline-neon btn-sm" id="copy-site">Copiar enlace</button>
             </div>
-            <a class="text-link" href="https://cinecontextoapp.netlify.app/#alex-3d">Abrir sitio público de CineContexto</a>
+            <a class="text-link" href="https://cinecontexto.onrender.com/">Abrir sitio público de CineContexto</a>
           </div>
           <figure>
-            <img src="assets/CineContexto_QR_cinecontextoapp_v6.svg" alt="Código QR que abre https://cinecontextoapp.netlify.app/#alex-3d" width="175" height="175">
+            <img src="assets/CineContexto_QR.svg" alt="Código QR que abre https://cinecontexto.onrender.com/" width="175" height="175">
           </figure>
         </div>
       </div>
@@ -1916,7 +1916,7 @@ ${document.getElementById('aula-notes').value}`;
     }
 
     document.getElementById('copy-site').onclick = () => {
-      navigator.clipboard?.writeText('https://cinecontextoapp.netlify.app/#alex-3d');
+      navigator.clipboard?.writeText('https://cinecontexto.onrender.com/');
       showToast('Enlace de CineContexto copiado');
     };
 
