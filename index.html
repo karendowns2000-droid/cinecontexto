@@ -1,0 +1,1934 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+
+
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0b10">
+  <meta name="description" content="CineContexto. Una videocápsula, seis fichas de contextualización, laboratorio de montaje y Realidad Aumentada para leer, debatir y descargar.">
+  <title>CineContexto · Representación, contexto y censura en el cine (AR & Interactivo)</title>
+  <link rel="icon" href="assets/favicon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-void: #0a0b10;
+      --bg-surface: #14151c;
+      --bg-elevated: #20212b;
+      --border-subtle: #393b47;
+      --text-main: #f7f4ef;
+      --text-muted: #c5c4cc;
+      --neon-cyan: #7de3cf;
+      --neon-magenta: #ff78aa;
+      --neon-purple: #b388eb;
+      --neon-amber: #ffce7e;
+      --font-display: Georgia, 'Times New Roman', serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; background: var(--bg-void); color: var(--text-main); font-family: var(--font-sans); line-height: 1.6; }
+    body {
+      background:
+        radial-gradient(circle at 12% 6%, rgba(179, 136, 235, 0.1) 0%, transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(125, 227, 207, 0.08) 0%, transparent 34%),
+        #0b0c11;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; text-underline-offset: .2em; }
+    button, input, select, textarea { font: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--neon-amber) !important; outline-offset: 3px; }
+
+    .skip { position: fixed; z-index: 200; left: 1rem; top: .6rem; transform: translateY(-160%); background: #fff; color: #111; padding: .55rem .9rem; border-radius: 6px; font-weight: 700; }
+    .skip:focus { transform: none; }
+
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: clamp(1rem, 4vw, 3.2rem); }
+
+    /* Botones y utilidades */
+    .btn, .chip-btn, .phase-btn { min-height: 44px; cursor: pointer; transition: transform .18s ease, background .2s ease, border-color .2s ease; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      padding: .72rem 1.1rem; border-radius: .45rem; font-size: .98rem; font-weight: 700;
+      border: 1px solid transparent; line-height: 1.28; text-align: center;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-sm { font-size: .88rem; min-height: 40px; padding: .5rem .88rem; }
+    .btn-magenta { background: #ff91b7; color: #220d18 !important; border-color: #ff91b7; }
+    .btn-magenta:hover { background: #ffb1cc; border-color: #ffb1cc; }
+    .btn-cyan { background: #8ce2d3; color: #0c2521 !important; border-color: #8ce2d3; }
+    .btn-cyan:hover { background: #b0f4e7; border-color: #b0f4e7; }
+    .btn-outline-neon { color: #f3f0f3; background: rgba(255,255,255,.03); border: 1px solid #77747f; }
+    .btn-outline-neon:hover { color: #fff; background: #34343d; border-color: #ded6df; }
+    .small-action { font: 600 .89rem var(--font-sans); border: 0; background: none; color: #bfdfd9; text-decoration: underline; min-height: 36px; cursor: pointer; padding: 0; }
+    .small-action:hover { color: #fff; }
+    .text-link { color: #9ae7d8; text-decoration: underline; font-size: .95rem; }
+    .text-link:hover { color: #fff; }
+
+    .neon-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: .85rem; }
+    .neon-text-cyan { color: var(--neon-cyan); }
+    .neon-text-magenta { color: var(--neon-magenta); }
+    .neon-text-amber { color: var(--neon-amber); }
+    .subtle { font-size: .94rem; color: var(--text-muted); }
+
+    .kicker, .section-kicker {
+      font-size: .79rem; letter-spacing: .12em; text-transform: uppercase;
+      font-weight: 750; color: var(--neon-cyan); display: block; margin: 0 0 .55rem;
+    }
+    .section-block { padding: clamp(3rem, 6.2vw, 5rem) 0; border-bottom: 1px solid #33333b; }
+    .section-block:nth-of-type(odd) { background: #111219; }
+    .section-title { font: 600 clamp(2rem, 4.3vw, 3.35rem)/1.06 var(--font-display); letter-spacing: -.035em; color: var(--text-main); }
+    .section-lead { font-size: 1.03rem; line-height: 1.58; margin-top: .7rem; color: var(--text-muted); max-width: 780px; }
+    .section-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1.1rem; }
+    .minor-title { font: 600 1.45rem/1.18 var(--font-display); margin: 0 0 .7rem; }
+    .action-line { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 60; background: rgba(12, 13, 19, .96); backdrop-filter: blur(12px); border-bottom: 1px solid #34343c; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 1rem; }
+    .brand-link { display: flex; align-items: center; gap: .7rem; }
+    .brand-logo { width: 36px; height: 36px; border: 1px solid #e8a6bd; color: #ffc0d6; border-radius: 50%; font-family: var(--font-display); font-size: 1.3rem; font-style: italic; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .brand-title { font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: -.045em; color: #f9f7f3; }
+    .nav-links { display: flex; align-items: center; gap: clamp(.75rem, 1.5vw, 1.4rem); font-size: .92rem; font-weight: 600; }
+    .nav-links a { color: #efedf0; white-space: nowrap; padding: .45rem 0; }
+    .nav-links a:hover { color: var(--neon-cyan); }
+    .badge-ar { display: inline-flex; align-items: center; gap: .35rem; background: rgba(255, 120, 170, .15); border: 1px solid rgba(255, 120, 170, .5); color: #ffb1cc !important; padding: .22rem .6rem !important; border-radius: 999px; font-size: .8rem; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-magenta); animation: pulseGlow 1.8s infinite ease-in-out; }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: .5; } }
+
+    .nav-mobile { display: none; position: relative; }
+    .nav-mobile summary { cursor: pointer; display: flex; align-items: center; gap: .5rem; color: var(--text-main); padding: .5rem .75rem; border: 1px solid #65636e; border-radius: 5px; font-weight: 650; list-style: none; }
+    .nav-mobile summary::-webkit-details-marker { display: none; }
+    .nav-mobile nav { position: absolute; right: 0; top: calc(100% + .5rem); min-width: 225px; background: #181921; border: 1px solid #696979; border-radius: .55rem; padding: .45rem; box-shadow: 0 12px 32px #0009; }
+    .nav-mobile nav a { display: block; color: #fff; padding: .55rem .8rem; border-radius: .25rem; }
+    .nav-mobile nav a:hover { background: #32343f; }
+    @media (max-width: 980px) { .nav-links { display: none; } .nav-mobile { display: block; } }
+
+    /* Hero */
+    .hero-cinema { position: relative; isolation: isolate; overflow: hidden; background: #0e0d12; border-bottom: 1px solid #46404a; }
+    .hero-photo { z-index:-2; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 51%; }
+    .hero-cinema::before {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg, #0a0b10 4%, rgba(12,12,17,.97) 26%, rgba(14,12,18,.82) 48%, rgba(14,12,18,.2) 78%), linear-gradient(0deg, #0b0c11 0%, transparent 25%);
+    }
+    .hero-content { padding-block: clamp(3.2rem, 6vw, 5.6rem); }
+    .hero-title { font-family: var(--font-display); font-size: clamp(3.2rem, 6.2vw, 5.6rem); line-height: .99; letter-spacing: -.05em; margin: 0 0 1.15rem; color: #f9f6ef; }
+    .hero-title em { color: #ff93bb; font-weight: 500; }
+    .hero-desc { color: #e0dce0; font-size: clamp(1rem, 1.45vw, 1.16rem); max-width: 520px; line-height: 1.55; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.4rem; }
+    .hero-meta { margin-top: 1.7rem; display: flex; align-items: center; gap: .75rem; color: #efe5e9; font-size: .88rem; flex-wrap: wrap; }
+    .hero-meta i { width: 24px; height: 1px; background: #d693aa; display: inline-block; }
+
+    /* Nota de contenido */
+    .content-warning { margin: 1.25rem 0; padding: .75rem 1rem; background: #242024; border: 1px solid #64543c; border-radius: .5rem; font-size: .95rem; }
+    .warn-label { font-weight: 700; color: #ffd088; }
+
+    /* Videocápsula */
+    .vc-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(275px, .82fr); gap: 1.15rem; margin-top: 1.25rem; align-items: start; }
+    .vc-player-card { overflow: hidden; border: 1px solid #43404b; }
+    .vc-screen-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #020204; overflow: hidden; }
+    #capsulaVideo { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+    .vc-fallback-box { position: absolute; inset: 0; background: #111219ed; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.2rem; gap: .65rem; z-index: 10; }
+    .vc-subtitle-bar { padding: .85rem 1.1rem; background: #0e0f15; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: .6rem; }
+    .vc-live-caption { background: #152324; border: 1px solid #33554f; border-radius: .55rem; padding: .65rem .9rem; font-size: .98rem; color: #f6f4f0; }
+    .vc-live-caption strong { font-size: .78rem; color: #86ddcb; letter-spacing: .04em; margin-right: .45rem; display: block; }
+    .vc-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; }
+    .vc-chapters-box { padding: 1.05rem; border: 1px solid #43404b; }
+    #vc-chapters-list { display: grid; gap: .45rem; }
+    .chapter-btn { width: 100%; text-align: left; border-radius: .5rem; background: #22232c; border: 1px solid var(--border-subtle); color: var(--text-main); padding: .65rem .8rem; cursor: pointer; }
+    .chapter-btn:hover, .chapter-btn.active { background: #21312e; border-color: #82d7c4; }
+    .chapter-btn time { font-weight: 700; font-size: .82rem; color: var(--neon-cyan); margin-right: .4rem; }
+    .chapter-btn strong { font-size: .94rem; }
+    .chapter-btn p { color: var(--text-muted); font-size: .86rem; line-height: 1.4; margin-top: .2rem; }
+    @media (max-width: 940px) { .vc-layout { grid-template-columns: 1fr; } }
+
+    /* Fichas */
+    .featured-sheet {
+      margin: 1.45rem 0; display: grid; grid-template-columns: 105px minmax(0, 1fr) auto; gap: 1.35rem; align-items: center;
+      border: 1px solid #53424e; border-left: 3px solid #e693b2; background: linear-gradient(105deg, #26202a, #18181f 80%); padding: 1.05rem 1.3rem;
+    }
+    .featured-poster-frame { width: 100%; max-width: 100px; border: 1px solid #5b565c; border-radius: .3rem; overflow: hidden; background: #07070c; }
+    .featured-poster-frame img { width: 100%; height: auto; display: block; object-fit: contain; }
+    .featured-sheet h3 { font: 600 clamp(1.35rem, 2vw, 1.75rem)/1.14 var(--font-display); margin: .2rem 0 .4rem; }
+    .featured-sheet .kicker { color: #ffc7d9; font-size: .73rem; margin: 0; }
+    .featured-sheet p { color: #d5cfd5; font-size: .94rem; max-width: 560px; }
+
+    .filter-bar { padding: 1rem; margin-block: 1.3rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+    .search-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .neon-input { flex: 1 1 240px; padding: .68rem .95rem; border-radius: .5rem; background: var(--bg-elevated); border: 1px solid #5a5868; color: var(--text-main); font-size: .95rem; }
+    .neon-input:focus { border-color: var(--neon-cyan); outline: none; }
+    .axis-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .chip-btn { padding: .42rem .82rem; border-radius: 999px; font-size: .86rem; font-weight: 600; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: #ece8ef; }
+    .chip-btn.active, .chip-btn:hover { background: #223932; border-color: #6bbba9; color: #b2f1df; }
+
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+    .movie-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: .75rem; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .movie-card:hover { border-color: #806675; }
+    .movie-poster-box { position: relative; height: 280px; padding: .65rem; background: radial-gradient(ellipse at 50% 38%, #343039, #14141a 70%); border-bottom: 1px solid #34333d; }
+    .movie-poster-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .movie-year-tag { position: absolute; top: .75rem; left: .75rem; padding: .22rem .58rem; border-radius: .4rem; background: rgba(10,11,16,.88); border: 1px solid #696167; color: #f4e8eb; font-size: .82rem; font-weight: 700; }
+    .movie-body { padding: 1rem 1.1rem .8rem; display: flex; flex-direction: column; gap: .3rem; }
+    .movie-axis-tag { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #b2ddcf; }
+    .movie-title { font: 600 1.5rem/1.14 var(--font-display); letter-spacing: -.02em; }
+    .movie-synopsis { font-size: .95rem; line-height: 1.48; color: var(--text-muted); margin-top: .35rem; }
+    .movie-footer { padding: 0 1.1rem .75rem; display: flex; flex-wrap: wrap; gap: .45rem; }
+    .movie-links { display: flex; align-items: center; gap: 1rem; padding: 0 1.1rem .95rem; flex-wrap: wrap; }
+    .empty-results { padding: 1.2rem; border: 1px dashed #696472; border-radius: .6rem; color: #e8e4ec; margin-top: 1rem; }
+
+    @media (max-width: 940px) {
+      .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+      .featured-sheet { grid-template-columns: 88px 1fr; }
+      .featured-sheet > .action-line { grid-column: 2; }
+    }
+    @media (max-width: 640px) {
+      .catalog-grid { grid-template-columns: 1fr; }
+      .featured-sheet { grid-template-columns: 72px 1fr; }
+      .featured-sheet > .action-line { grid-column: 1 / -1; }
+    }
+
+    /* =========================================================
+       SECCIÓN AR: MAPA HISTÓRICO 3D + ESCÁNER HOLOGRÁFICO DE CARTELES
+    ========================================================= */
+    .ar-mode-tabs { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.15rem; }
+    .ar-wrapper { margin-top: 1rem; overflow: hidden; border: 1px solid #485350; }
+    .ar-topbar { padding: .85rem 1.2rem; background: #0e1017; border-bottom: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .ar-main-grid { display: grid; grid-template-columns: 1.52fr .88fr; }
+    .ar-viewport {
+      position: relative; min-height: 520px; background: #06070c; perspective: 950px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; padding: 1.2rem; user-select: none; touch-action: pan-y; cursor: grab;
+    }
+    .ar-viewport:active { cursor: grabbing; }
+    #ar-camera-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 1; }
+    .ar-laser-floor {
+      position: absolute; inset: -30%;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(125, 227, 207, 0.16) 0%, rgba(179, 136, 235, 0.1) 42%, transparent 72%),
+        linear-gradient(rgba(125, 227, 207, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 227, 207, 0.2) 1px, transparent 1px),
+        #07080e;
+      background-size: 100% 100%, 44px 44px, 44px 44px, 100% 100%;
+      transform: rotateX(62deg) translateY(8%); transform-origin: center 65%; pointer-events: none; z-index: 2;
+    }
+    .ar-reticle-ring {
+      position: absolute; width: 340px; height: 340px; border-radius: 50%;
+      border: 2px dashed rgba(125, 227, 207, 0.48);
+      transform: rotateX(64deg); pointer-events: none; z-index: 3;
+      animation: reticleSpin 26s linear infinite;
+    }
+    @keyframes reticleSpin { from { transform: rotateX(64deg) rotateZ(0deg); } to { transform: rotateX(64deg) rotateZ(360deg); } }
+
+    .ar-hud-box {
+      position: absolute; top: .85rem; left: .85rem; z-index: 15;
+      background: rgba(10, 11, 16, .88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(125, 227, 207, .45); border-radius: .65rem; padding: .6rem .85rem; font-size: .8rem; max-width: 280px;
+    }
+    .ar-legend-box {
+      position: absolute; top: .85rem; right: .85rem; z-index: 15;
+      background: rgba(10, 11, 16, .88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 120, 170, .45); border-radius: .65rem; padding: .6rem .85rem; font-size: .76rem;
+      display: flex; flex-direction: column; gap: .3rem; max-width: 245px;
+    }
+    .legend-item { display: flex; align-items: center; gap: .45rem; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+    .ar-map-plane { position: relative; z-index: 10; width: 100%; max-width: 640px; transform-style: preserve-3d; transition: transform .12s ease-out; }
+    .ar-map-card { background: rgba(13, 14, 22, .9); border: 2px solid rgba(125, 227, 207, .7); border-radius: .9rem; padding: .75rem; box-shadow: 0 24px 60px rgba(0,0,0,.92); }
+    .ar-svg-map { width: 100%; height: auto; display: block; border-radius: .55rem; }
+
+    /* Escáner AR de Carteles */
+    .ar-scanner-overlay { position: relative; z-index: 12; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .scanner-frame {
+      position: relative; width: 100%; max-width: 340px; min-height: 290px;
+      border: 2px solid var(--neon-cyan); border-radius: 1rem;
+      box-shadow: inset 0 0 25px rgba(125, 227, 207, .22), 0 0 25px rgba(125, 227, 207, .2);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 1rem;
+      background: rgba(10, 12, 18, .48); backdrop-filter: blur(3px);
+    }
+    .scanner-beam {
+      position: absolute; left: 6%; right: 6%; height: 2px; background: var(--neon-magenta);
+      box-shadow: 0 0 12px var(--neon-magenta); animation: scanBeam 3s ease-in-out infinite;
+    }
+    @keyframes scanBeam { 0%, 100% { top: 10%; } 50% { top: 88%; } }
+    .holo-card {
+      background: rgba(14, 16, 24, .92); border: 1px solid var(--neon-magenta); border-radius: .75rem;
+      padding: .9rem; width: 100%; box-shadow: 0 12px 30px rgba(0,0,0,.85);
+    }
+
+    .ar-sidebar { padding: 1.2rem; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: .9rem; }
+    .ar-pin-list { display: flex; flex-wrap: wrap; gap: .42rem; }
+    .pin-choice { border: 1px solid #686272; background: #24252f; color: #eeeaf1; padding: .42rem .7rem; border-radius: .4rem; min-height: 40px; font-size: .86rem; cursor: pointer; }
+    .pin-choice[aria-pressed="true"] { border-color: #a0e9d8; background: #213b36; color: #fff; font-weight: 700; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: .5rem .78rem; border-radius: .5rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: .86rem; cursor: pointer; }
+    .slider-group { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: .65rem; padding: .8rem; display: flex; flex-direction: column; gap: .45rem; font-size: .86rem; }
+    .slider-group input[type="range"] { width: 100%; accent-color: var(--neon-cyan); }
+    .hotspot-card { background: #1e202b; border: 1px solid rgba(255, 120, 170, .55); border-radius: .75rem; padding: .95rem; display: flex; flex-direction: column; gap: .48rem; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: .35rem; }
+    .compare-box { background: #13141c; border: 1px solid #3c3e4c; border-radius: .5rem; padding: .6rem; font-size: .84rem; }
+
+    @media (max-width: 940px) {
+      .ar-main-grid { grid-template-columns: 1fr; }
+      .ar-sidebar { border-left: none; border-top: 1px solid var(--border-subtle); }
+      .ar-legend-box { top: auto; bottom: .75rem; right: .75rem; }
+    }
+
+    /* =========================================================
+       NUEVO LABORATORIO DE PUNTO DE VISTA Y MONTAJE
+    ========================================================= */
+    .lab-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; margin-top: 1.35rem; }
+    .lab-scene-list { display: flex; flex-direction: column; gap: .55rem; }
+    .lab-scene-btn { text-align: left; padding: .8rem .95rem; border-radius: .6rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-main); cursor: pointer; }
+    .lab-scene-btn.active { background: #21312e; border-color: var(--neon-cyan); }
+    .lab-stage { padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; border: 1px solid #4c4859; }
+    .lens-switch { display: inline-flex; background: #0d0e14; border: 1px solid #454452; border-radius: .55rem; padding: .25rem; gap: .25rem; }
+    .lens-btn { padding: .45rem .85rem; border-radius: .4rem; border: 0; background: transparent; color: var(--text-muted); font-weight: 700; font-size: .88rem; cursor: pointer; }
+    .lens-btn.active { background: var(--neon-cyan); color: #0c2521; }
+    .lens-btn.active.context-mode { background: var(--neon-magenta); color: #220d18; }
+    @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    /* Podcast */
+    .podcast-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.1rem; margin: 1.3rem 0; }
+    .podcast-panel { padding: 1.35rem; border-radius: .75rem; }
+    .podcast-panel h3 { font: 600 1.55rem/1.15 var(--font-display); margin-bottom: .55rem; }
+    .podcast-panel p { color: var(--text-muted); margin-bottom: .8rem; }
+    .podcast-panel audio { width: 100%; display: block; min-height: 44px; margin: 1rem 0; }
+    .escaleta-details, .spotify-opt { margin-top: .85rem; }
+    .escaleta-details summary, .spotify-opt summary { cursor: pointer; text-decoration: underline; color: #aee8d9; font-weight: 650; padding: .4rem 0; }
+    .escaleta-details dl { margin-top: .65rem; }
+    .escaleta-details dt { font-weight: 700; color: #f1e6ea; margin-top: .45rem; }
+    .escaleta-details dd { color: var(--text-muted); font-size: .93rem; }
+    .spotify-opt form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .spotify-opt iframe { border: 0; margin: .65rem 0; width: 100%; height: 152px; border-radius: .55rem; }
+    .extracts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    .extract-card { padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: .85rem; }
+    .extract-paragraphs { display: flex; flex-direction: column; gap: .55rem; font-size: .95rem; color: var(--text-muted); }
+    @media (max-width: 940px) { .podcast-layout, .extracts-grid { grid-template-columns: 1fr; } }
+
+    /* Aula y Quiz + Boleto */
+    .classroom-grid { display: grid; grid-template-columns: .95fr 1.15fr; gap: 1.35rem; margin-top: 1.5rem; }
+    .phase-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+    .phase-btn { padding: .65rem .45rem; border-radius: .65rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-main); text-align: center; }
+    .phase-btn.active { border-color: var(--neon-amber); background: rgba(255, 206, 126, .12); }
+    .timer-display-box { background: #0c0d13; border: 1px solid rgba(125, 227, 207, .4); border-radius: .85rem; padding: 1.25rem; text-align: center; }
+    .timer-digits { font-family: monospace; font-size: 2.9rem; font-weight: 800; color: var(--neon-cyan); margin: .3rem 0 .8rem; }
+    .notes-controls { display: flex; gap: .6rem; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: .5rem; }
+
+    /* Quiz + Boleto */
+    .quiz-ticket-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 1.35rem; margin-top: 1.5rem; }
+    .quiz-option { width: 100%; text-align: left; padding: .75rem .95rem; border-radius: .55rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-main); cursor: pointer; margin-top: .5rem; }
+    .quiz-option:hover { border-color: var(--neon-cyan); }
+    .quiz-option.correct { background: #1e3b34; border-color: var(--neon-cyan); color: #fff; }
+    .quiz-option.wrong { background: #3b1e29; border-color: var(--neon-magenta); color: #fff; }
+    .cinema-ticket {
+      background: linear-gradient(135deg, #221d28, #14151c); border: 2px dashed var(--neon-amber);
+      border-radius: .9rem; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; gap: .85rem; position: relative;
+    }
+    .ticket-stub { border-top: 1px dashed #696167; padding-top: .75rem; display: flex; justify-content: space-between; font-family: monospace; font-size: .82rem; color: var(--neon-amber); }
+
+    @media (max-width: 900px) { .classroom-grid, .quiz-ticket-grid { grid-template-columns: 1fr; } }
+
+    /* QR */
+    .qr-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.8rem; align-items: center; padding: clamp(1.2rem, 3vw, 2.1rem); }
+    .qr-card figure { padding: .55rem; background: #fff; border-radius: .45rem; }
+    .qr-card figure img { display: block; width: 175px; height: 175px; }
+    @media (max-width: 720px) { .qr-card { grid-template-columns: 1fr; } .qr-card figure { justify-self: start; } }
+
+    /* Modal / Dialog */
+    .read-dialog {
+      position: fixed; inset: 0; margin: auto; padding: 0; background: #16171e; color: var(--text-main);
+      border: 1px solid #63616c; border-radius: .78rem; width: min(790px, calc(100% - 2rem)); max-height: 90dvh;
+      overflow: hidden; box-shadow: 0 18px 80px #000c;
+    }
+    .read-dialog[open] { display: flex; flex-direction: column; }
+    .read-dialog::backdrop { background: rgba(7, 7, 12, .85); }
+    body.has-dialog { overflow: hidden; }
+    .read-head, .read-nav { flex: none; padding: .9rem clamp(1rem, 3vw, 1.6rem); display: flex; align-items: center; justify-content: space-between; gap: .65rem; border-bottom: 1px solid #45444e; }
+    .read-head h2 { font: 600 clamp(1.25rem, 3.4vw, 1.8rem)/1.15 var(--font-display); }
+    .read-nav { gap: .4rem .8rem; padding-block: .35rem; justify-content: flex-start; flex-wrap: wrap; }
+    .read-nav button { background: none; color: #b4e6db; border: 0; font-weight: 650; font-size: .9rem; min-height: 36px; cursor: pointer; }
+    .read-content { min-height: 0; overflow: auto; padding: 1.35rem clamp(1rem, 3vw, 1.6rem); }
+    .read-actions { border-top: 1px solid #48454e; background: #121319; display: flex; align-items: center; gap: .6rem; padding: .7rem clamp(1rem, 3vw, 1.6rem); flex-wrap: wrap; }
+    .sheet-intro { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    .sheet-intro img { width: 100%; max-height: 180px; object-fit: contain; border-radius: .25rem; }
+    .sheet-text h3 { font: 600 1.6rem/1.2 var(--font-display); margin: 1.1rem 0 .45rem; color: #f6f1f1; }
+    .sheet-text h4 { font: 700 1.06rem/1.35 var(--font-sans); margin: .95rem 0 .25rem; color: #9ee0ce; }
+    .sheet-text p, .sheet-text li { font-size: 1rem; line-height: 1.65; color: #e0dce1; }
+    .sheet-text ol, .sheet-text ul { padding-left: 1.4rem; }
+    .sheet-text section { padding: .35rem 0 .65rem; border-top: 1px solid #3c3943; }
+
+    /* Toast & Botón detener voz */
+    #toast-stack { position: fixed; bottom: 1.2rem; right: 1.2rem; z-index: 120; display: flex; flex-direction: column; gap: .5rem; pointer-events: none; max-width: min(90vw, 420px); }
+    .toast-msg { background: #141722; border: 1px solid var(--neon-cyan); color: var(--text-main); padding: .7rem 1rem; border-radius: .6rem; font-size: .88rem; box-shadow: 0 8px 24px #000a; }
+    #global-stop { position: fixed; left: 1rem; bottom: 1rem; z-index: 90; }
+
+    .site-footer { border-top: 1px solid #33333b; background: #08090d; padding: 2rem 0; }
+  </style>
+  <link rel="stylesheet" href="assets/ar/experiencia.css?v=movil5">
+  <script defer src="assets/ar/escaner.js"></script>
+  <script defer src="assets/ar/vuelta.js"></script>
+  <script defer src="assets/ar/visor.js?v=movil5"></script>
+  <script defer src="assets/ar/experiencia.js?v=movil5"></script>
+</head>
+<body>
+  <a href="#contenido" class="skip">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" aria-label="CineContexto, inicio" href="#inicio">
+        <span class="brand-logo" aria-hidden="true">C</span>
+        <span class="brand-title">CineContexto</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#videocapsula">Videocápsula</a>
+        <a href="#fichas">Fichas</a>
+        <a href="#mapa-ar" class="badge-ar"><span class="pulse-dot"></span> Realidad Aumentada</a>
+        <a href="#laboratorio">Laboratorio</a>
+        <a href="#podcast">Podcast</a>
+        <a href="#aula">Aula &amp; Quiz</a>
+        <a href="#qr">QR</a>
+      </nav>
+      <details class="nav-mobile">
+        <summary><span aria-hidden="true">☰</span> Menú</summary>
+        <nav aria-label="Secciones">
+          <a href="#videocapsula">Videocápsula</a>
+          <a href="#fichas">Fichas</a>
+          <a href="#mapa-ar">Realidad Aumentada (3D &amp; Escáner)</a>
+          <a href="#laboratorio">Laboratorio de montaje</a>
+          <a href="#podcast">Podcast</a>
+          <a href="#aula">Para el aula y Quiz</a>
+          <a href="#qr">Código QR</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- HERO -->
+    <section id="inicio" class="hero-cinema">
+      <img class="hero-photo" src="assets/proyector.webp" alt="" fetchpriority="high">
+      <div class="container hero-content">
+        <p class="kicker">Representación, contexto y censura en el cine</p>
+        <h1 class="hero-title">Mira el cine<br><em>en contexto.</em></h1>
+        <p class="hero-desc">Una videocápsula, seis fichas interactivas, escenarios históricos en Realidad Aumentada y herramientas de análisis para el aula. ¿Desde qué mirada cuenta el cine su versión del pasado?</p>
+        <div class="hero-actions">
+          <a href="#videocapsula" class="btn btn-magenta"><span aria-hidden="true">▶</span> Ver videocápsula · 2:27</a>
+          <a href="#mapa-ar" class="btn btn-cyan">Explorar en Realidad Aumentada</a>
+          <a href="#fichas" class="btn btn-outline-neon">Leer las 6 fichas</a>
+        </div>
+        <p class="hero-meta"><span>Archivo de películas</span><i aria-hidden="true"></i><span>1915–2019</span><i aria-hidden="true"></i><span>WebAR &amp; Audio</span></p>
+      </div>
+    </section>
+
+    <!-- VIDEOCÁPSULA -->
+    <section id="videocapsula" class="section-block">
+      <div class="container">
+        <p class="section-kicker">Videocápsula · 2 min 27 s</p>
+        <h2 class="section-title">Lo que el viento se llevó</h2>
+        <p class="section-lead">¿Cómo convierte una película el pasado en nostalgia? La cápsula recorre el estreno de 1939, el Óscar de Hattie McDaniel y el debate sobre la exhibición de la película en 2020.</p>
+        <p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Incluye imágenes de época y analiza representaciones racistas de la esclavitud.</p>
+
+        <div class="vc-layout">
+          <div class="neon-panel vc-player-card">
+            <div class="vc-screen-wrap">
+              <video id="capsulaVideo" src="assets/videocapsula-cinecontexto.mp4" controls playsinline preload="metadata" poster="assets/videocapsula-portada.webp" aria-label="Videocápsula de CineContexto sobre Lo que el viento se llevó">
+                <track kind="chapters" srclang="es" label="Capítulos en español" src="assets/capitulos.vtt">
+              </video>
+              <div id="vc-fallback-box" class="vc-fallback-box" hidden>
+                <p>No se pudo cargar el video directamente en este entorno.</p>
+                <div class="action-line">
+                  <button id="vc-retry" class="btn btn-cyan btn-sm">Reintentar</button>
+                  <a class="btn btn-outline-neon btn-sm" href="assets/videocapsula-cinecontexto.mp4" download="videocapsula-cinecontexto.mp4">Descargar MP4</a>
+                </div>
+              </div>
+            </div>
+            <div class="vc-subtitle-bar">
+              <p class="vc-live-caption"><strong>GUÍA DE LECTURA ACTIVA</strong><span id="vc-caption-text">Selecciona un capítulo o reproduce la videocápsula para seguir el análisis sincronizado.</span></p>
+              <div class="vc-toolbar">
+                <span id="vc-time-readout">00:00 / 02:27</span>
+                <div class="action-line">
+                  <button class="small-action" id="read-cue">Escuchar guía actual</button>
+                  <a class="text-link" href="assets/videocapsula-cinecontexto.mp4" download="videocapsula-cinecontexto.mp4">Descargar MP4</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="neon-panel vc-chapters-box">
+            <h3>Capítulos de la videocápsula</h3>
+            <div id="vc-chapters-list"></div>
+          </aside>
+        </div>
+
+        <div class="action-line" style="margin-top:1rem">
+          <button class="btn btn-outline-neon btn-sm" data-sheet="lo-que-el-viento">Leer ficha completa</button>
+          <button class="btn btn-outline-neon btn-sm" onclick="openARWithMovie('lo-que-el-viento')">Proyectar en Mapa AR</button>
+          <a class="btn btn-outline-neon btn-sm" href="#scarlett">Ver a Scarlett en 3D</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FICHAS -->
+    <section id="fichas" class="section-block">
+      <div class="container">
+        <p class="section-kicker">Fichas de contextualización</p>
+        <div class="section-top">
+          <h2 class="section-title">Películas en contexto</h2>
+          <a class="btn btn-cyan" href="assets/fichas/CineContexto_6_fichas.pdf" download="CineContexto_6_fichas.pdf">Descargar las 6 fichas en PDF</a>
+        </div>
+        <p class="section-lead">Cada ficha reúne el contexto de estreno, tres lecturas de escenas, una actividad para el aula y fuentes para seguir investigando.</p>
+
+        <div class="neon-panel featured-sheet">
+          <div class="featured-poster-frame">
+            <img src="assets/poster-nacion.webp" alt="Cartel de El nacimiento de una nación">
+          </div>
+          <div>
+            <span class="kicker">Ficha destacada · 1915</span>
+            <h3>El nacimiento de una nación</h3>
+            <p>¿Cómo puede una secuencia de rescate poner al público del lado del Ku Klux Klan? Una lectura del montaje de Griffith y de quienes protestaron desde el estreno.</p>
+          </div>
+          <div class="action-line">
+            <button class="btn btn-magenta btn-sm" data-sheet="nacimiento-nacion">Leer ficha</button>
+            <button class="btn btn-outline-neon btn-sm" onclick="openARWithMovie('nacimiento-nacion')">Ver en AR</button>
+          </div>
+        </div>
+
+        <div class="neon-panel filter-bar">
+          <div class="search-row">
+            <label for="catalog-search" style="font-weight:700;">Buscar película</label>
+            <input id="catalog-search" class="neon-input" type="search" placeholder="Título, año, dirección o tema…">
+            <span id="catalog-count" class="subtle" role="status">6 de 6 películas</span>
+          </div>
+          <div class="axis-chips" aria-label="Filtrar por tema">
+            <button type="button" class="chip-btn active" aria-pressed="true" data-axis="Todos">Todos</button>
+            <button type="button" class="chip-btn" aria-pressed="false" data-axis="Memoria y mito">Memoria y mito</button>
+            <button type="button" class="chip-btn" aria-pressed="false" data-axis="Racismo y propaganda">Racismo y propaganda</button>
+            <button type="button" class="chip-btn" aria-pressed="false" data-axis="Violencia y responsabilidad">Violencia y responsabilidad</button>
+            <button type="button" class="chip-btn" aria-pressed="false" data-axis="Racismo y vida cotidiana">Racismo y vida cotidiana</button>
+            <button type="button" class="chip-btn" aria-pressed="false" data-axis="Violencia y libre albedrío">Violencia y libre albedrío</button>
+            <button type="button" class="chip-btn" aria-pressed="false" data-axis="Guerra y puesta en escena">Guerra y puesta en escena</button>
+          </div>
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid">
+          <article class="movie-card" data-movie="lo-que-el-viento" data-axis="Memoria y mito" data-search="lo que el viento se llevo 1939 victor fleming esclavitud hattie mcdaniel tara">
+            <div>
+              <div class="movie-poster-box">
+                <img src="assets/poster-viento.webp" loading="lazy" alt="Cartel de Lo que el viento se llevó">
+                <span class="movie-year-tag">1939</span>
+              </div>
+              <div class="movie-body">
+                <span class="movie-axis-tag">Memoria y mito</span>
+                <h3 class="movie-title">Lo que el viento se llevó</h3>
+                <p class="subtle">Victor Fleming</p>
+                <p class="movie-synopsis">El melodrama convierte la pérdida del viejo sur en nostalgia. ¿A quién se invita a recordar?</p>
+              </div>
+            </div>
+            <div>
+              <div class="movie-footer">
+                <button class="btn btn-cyan btn-sm" data-sheet="lo-que-el-viento">Leer ficha</button>
+                <a class="btn btn-outline-neon btn-sm" href="assets/fichas/lo-que-el-viento-se-llevo.pdf" download="lo-que-el-viento-se-llevo.pdf">PDF</a>
+              </div>
+              <div class="movie-links">
+                <button class="small-action" onclick="readSheet('lo-que-el-viento')">Escuchar</button>
+                <button class="small-action" onclick="openARWithMovie('lo-que-el-viento')">Mapa AR</button>
+                <a class="small-action" href="#scarlett">Scarlett O’Hara en 3D</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="movie-card" data-movie="nacimiento-nacion" data-axis="Racismo y propaganda" data-search="el nacimiento de una nacion 1915 dw griffith naacp reconstruccion robert smalls">
+            <div>
+              <div class="movie-poster-box">
+                <img src="assets/poster-nacion.webp" loading="lazy" alt="Cartel de El nacimiento de una nación">
+                <span class="movie-year-tag">1915</span>
+              </div>
+              <div class="movie-body">
+                <span class="movie-axis-tag">Racismo y propaganda</span>
+                <h3 class="movie-title">El nacimiento de una nación</h3>
+                <p class="subtle">D. W. Griffith</p>
+                <p class="movie-synopsis">El montaje invita al público a celebrar un supuesto rescate. ¿Cómo se fabrica esa identificación?</p>
+              </div>
+            </div>
+            <div>
+              <div class="movie-footer">
+                <button class="btn btn-cyan btn-sm" data-sheet="nacimiento-nacion">Leer ficha</button>
+                <a class="btn btn-outline-neon btn-sm" href="assets/fichas/el-nacimiento-de-una-nacion.pdf" download="el-nacimiento-de-una-nacion.pdf">PDF</a>
+              </div>
+              <div class="movie-links">
+                <button class="small-action" onclick="readSheet('nacimiento-nacion')">Escuchar</button>
+                <button class="small-action" onclick="openARWithMovie('nacimiento-nacion')">Mapa AR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="movie-card" data-movie="joker" data-axis="Violencia y responsabilidad" data-search="joker 2019 todd phillips arthur fleck murray franklin gotica">
+            <div>
+              <div class="movie-poster-box">
+                <img src="assets/poster-joker.webp" loading="lazy" alt="Cartel de Joker">
+                <span class="movie-year-tag">2019</span>
+              </div>
+              <div class="movie-body">
+                <span class="movie-axis-tag">Violencia y responsabilidad</span>
+                <h3 class="movie-title">Joker</h3>
+                <p class="subtle">Todd Phillips</p>
+                <p class="movie-synopsis">La cámara permanece cerca de Arthur Fleck. ¿Qué cambia cuando su historia llega a la televisión?</p>
+              </div>
+            </div>
+            <div>
+              <div class="movie-footer">
+                <button class="btn btn-cyan btn-sm" data-sheet="joker">Leer ficha</button>
+                <a class="btn btn-outline-neon btn-sm" href="assets/fichas/joker.pdf" download="joker.pdf">PDF</a>
+              </div>
+              <div class="movie-links">
+                <button class="small-action" onclick="readSheet('joker')">Escuchar</button>
+                <button class="small-action" onclick="openARWithMovie('joker')">Mapa AR</button>
+                <a class="small-action" href="#joker-3d">Joker en 3D y voz</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="movie-card" data-movie="haz-lo-correcto" data-axis="Racismo y vida cotidiana" data-search="haz lo correcto do the right thing 1989 spike lee brooklyn sal pizzeria">
+            <div>
+              <div class="movie-poster-box">
+                <img src="assets/poster-haz.webp" loading="lazy" alt="Cartel de Haz lo correcto">
+                <span class="movie-year-tag">1989</span>
+              </div>
+              <div class="movie-body">
+                <span class="movie-axis-tag">Racismo y vida cotidiana</span>
+                <h3 class="movie-title">Haz lo correcto</h3>
+                <p class="subtle">Spike Lee</p>
+                <p class="movie-synopsis">En una cuadra de Brooklyn, los retratos de una pizzería abren una disputa sobre quién pertenece al barrio.</p>
+              </div>
+            </div>
+            <div>
+              <div class="movie-footer">
+                <button class="btn btn-cyan btn-sm" data-sheet="haz-lo-correcto">Leer ficha</button>
+                <a class="btn btn-outline-neon btn-sm" href="assets/fichas/haz-lo-correcto.pdf" download="haz-lo-correcto.pdf">PDF</a>
+              </div>
+              <div class="movie-links">
+                <button class="small-action" onclick="readSheet('haz-lo-correcto')">Escuchar</button>
+                <button class="small-action" onclick="openARWithMovie('haz-lo-correcto')">Mapa AR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="movie-card" data-movie="naranja-mecanica" data-axis="Violencia y libre albedrío" data-search="la naranja mecanica a clockwork orange 1971 stanley kubrick nadsat ludovico">
+            <div>
+              <div class="movie-poster-box">
+                <img src="assets/poster-naranja.webp" loading="lazy" alt="Cartel de La naranja mecánica">
+                <span class="movie-year-tag">1971</span>
+              </div>
+              <div class="movie-body">
+                <span class="movie-axis-tag">Violencia y libre albedrío</span>
+                <h3 class="movie-title">La naranja mecánica</h3>
+                <p class="subtle">Stanley Kubrick</p>
+                <p class="movie-synopsis">Alex se somete a un tratamiento para salir de prisión. ¿Qué queda de una decisión cuando el cuerpo ya no puede elegir?</p>
+              </div>
+            </div>
+            <div>
+              <div class="movie-footer">
+                <button class="btn btn-cyan btn-sm" data-sheet="naranja-mecanica">Leer ficha</button>
+                <a class="btn btn-outline-neon btn-sm" href="assets/fichas/la-naranja-mecanica.pdf" download="la-naranja-mecanica.pdf">PDF</a>
+              </div>
+              <div class="movie-links">
+                <button class="small-action" onclick="readSheet('naranja-mecanica')">Escuchar</button>
+                <button class="small-action" onclick="openARWithMovie('naranja-mecanica')">Mapa AR</button>
+                <a class="small-action" href="#alex-3d">Alex DeLarge en 3D y voz</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="movie-card" data-movie="apocalipsis-ahora" data-axis="Guerra y puesta en escena" data-search="apocalipsis ahora apocalypse now 1979 francis ford coppola vietnam kurtz wagner">
+            <div>
+              <div class="movie-poster-box">
+                <img src="assets/poster-apocalipsis.webp" loading="lazy" alt="Cartel de Apocalipsis ahora">
+                <span class="movie-year-tag">1979</span>
+              </div>
+              <div class="movie-body">
+                <span class="movie-axis-tag">Guerra y puesta en escena</span>
+                <h3 class="movie-title">Apocalipsis ahora</h3>
+                <p class="subtle">Francis Ford Coppola</p>
+                <p class="movie-synopsis">Un viaje río arriba interroga la forma en que el cine convierte la guerra en espectáculo.</p>
+              </div>
+            </div>
+            <div>
+              <div class="movie-footer">
+                <button class="btn btn-cyan btn-sm" data-sheet="apocalipsis-ahora">Leer ficha</button>
+                <a class="btn btn-outline-neon btn-sm" href="assets/fichas/apocalipsis-ahora.pdf" download="apocalipsis-ahora.pdf">PDF</a>
+              </div>
+              <div class="movie-links">
+                <button class="small-action" onclick="readSheet('apocalipsis-ahora')">Escuchar</button>
+                <button class="small-action" onclick="openARWithMovie('apocalipsis-ahora')">Mapa AR</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty-results" id="empty" hidden>
+          <p>Ninguna película coincide con esta búsqueda.</p>
+          <button id="clear-search" class="small-action">Ver todas las fichas</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="mapa-ar" class="section-block">
+      <span id="escaner" class="ar-anchor" aria-hidden="true"></span>
+      <span id="scarlett" class="ar-anchor" aria-hidden="true"></span>
+      <span id="joker-3d" class="ar-anchor" aria-hidden="true"></span>
+      <span id="alex-3d" class="ar-anchor" aria-hidden="true"></span>
+      <div class="container">
+        <div class="section-top">
+          <div>
+            <span class="section-kicker">CineContexto · Experiencia interactiva</span>
+            <h2 class="section-title">Realidad aumentada</h2>
+            <p class="section-lead">Explora los lugares de cada película, reconoce un cartel con la cámara o conoce a Scarlett O’Hara, Arthur Fleck y Alex DeLarge en 3D. Escucha los monólogos de Joker y Alex para reflexionar sobre sus películas. Scarlett conserva su modelo original sin voz.</p>
+          </div>
+        </div>
+        <p style="margin:1rem 0"><a class="btn btn-cyan" href="#scarlett">Elegir personajes 3D</a></p>
+        <div class="ar-mode-tabs" role="group" aria-label="Experiencia de realidad aumentada">
+          <button type="button" id="tab-ar-map" data-ar-mode="map" class="btn btn-cyan" aria-pressed="true">Mapa histórico</button>
+          <button type="button" id="tab-ar-scanner" data-ar-mode="scanner" class="btn btn-outline-neon" aria-pressed="false">Escáner de carteles</button>
+          <button type="button" id="tab-ar-scarlett" data-ar-mode="scarlett" class="btn btn-outline-neon" aria-pressed="false">Scarlett O’Hara en 3D</button>
+          <button type="button" data-ar-mode="joker" class="btn btn-outline-neon" aria-pressed="false">Joker en 3D</button>
+          <button type="button" data-ar-mode="alex" class="btn btn-outline-neon" aria-pressed="false">Alex DeLarge en 3D</button>
+        </div>
+        <div id="ar-workspace" class="neon-panel ar-wrapper" data-mode="map">
+          <div class="ar-topbar">
+            <p id="ar-status-msg" role="status">Arrastra el mapa para girarlo o elige un lugar para leer su contexto.</p>
+            <div class="action-line">
+              <button type="button" id="ar-camera-btn" aria-pressed="false" class="btn btn-cyan btn-sm">Activar cámara</button>
+              <button type="button" id="ar-gyro-btn" aria-pressed="false" class="btn btn-outline-neon btn-sm">Usar giroscopio</button>
+              <button type="button" id="ar-center" class="btn btn-outline-neon btn-sm">Centrar vista</button>
+            </div>
+          </div>
+          <div class="ar-main-grid">
+            <div id="ar-viewport" class="ar-viewport">
+              <video id="ar-camera-video" aria-label="Cámara en vivo" autoplay playsinline muted hidden></video>
+              <div id="ar-laser-floor" class="ar-laser-floor"></div>
+              <div id="ar-reticle-ring" class="ar-reticle-ring"></div>
+              <div id="ar-map-head" class="ar-hud-box">
+                <strong id="ar-hud-title" class="neon-text-cyan"></strong>
+                <span id="ar-hud-sub"></span>
+              </div>
+              <div id="ar-legend" class="ar-legend-box"></div>
+              <div id="ar-map-plane" class="ar-map-plane">
+                <div class="ar-map-card"><div id="ar-svg-holder"></div></div>
+              </div>
+
+              <div id="ar-scanner-overlay" class="ar-scanner-overlay" hidden>
+                <img id="scan-photo" class="scan-input" alt="Fotografía del cartel para reconocer" hidden>
+                <div id="scan-idle" class="scan-idle">
+                  <img id="scan-example" src="assets/poster-viento.webp" loading="lazy" alt="Cartel de referencia">
+                  <button type="button" id="scan-demo" class="btn btn-outline-neon btn-sm">Probar con este cartel</button>
+                </div>
+                <svg id="scan-track" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true" hidden>
+                  <polygon fill="rgba(125,227,207,.12)" stroke="#8cffe4" stroke-width="3" vector-effect="non-scaling-stroke"></polygon>
+                </svg>
+                <span id="scan-caption" class="scan-caption" hidden></span>
+              </div>
+
+              <div id="ar-model-panel" class="model-panel" hidden>
+                <div id="mobile-viewer-tools" hidden><button type="button" id="mobile-exit">Cerrar visor</button><button type="button" id="mobile-camera">Cámara</button><button type="button" id="mobile-audio">Escuchar voz</button><button type="button" id="mobile-reset">Centrar</button></div>
+                <video id="character-camera" playsinline autoplay muted hidden aria-label="Cámara en vivo"></video>
+                <model-viewer id="ar-model" alt="Modelo 3D de Scarlett O’Hara con vestido rojo"
+                  ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls touch-action="pan-y"
+                  shadow-intensity=".8" exposure="1" interaction-prompt="none" loading="eager">
+                  <span slot="ar-button" hidden></span>
+                  <div slot="progress-bar" class="model-progress"><span id="model-progress-fill"></span></div>
+                </model-viewer>
+                <canvas id="model-turntable" width="440" height="500" aria-hidden="true" hidden></canvas>
+                <img id="model-fallback" class="model-fallback" alt="" hidden>
+              </div>
+            </div>
+            <div class="ar-sidebar">
+              <div id="ar-movie-field">
+                <label for="ar-movie-select" class="section-kicker">Película</label>
+                <select id="ar-movie-select" class="neon-input">
+                  <option value="lo-que-el-viento">Lo que el viento se llevó (1939)</option>
+                  <option value="nacimiento-nacion">El nacimiento de una nación (1915)</option>
+                  <option value="joker">Joker (2019)</option>
+                  <option value="haz-lo-correcto">Haz lo correcto (1989)</option>
+                  <option value="naranja-mecanica">La naranja mecánica (1971)</option>
+                  <option value="apocalipsis-ahora">Apocalipsis ahora (1979)</option>
+                </select>
+              </div>
+              <div id="ar-map-controls-group">
+                <button type="button" id="ar-table-map" class="btn btn-cyan btn-sm">Ver mapa de mesa en 3D y RA</button>
+                <h3 class="minor-title">Lugares de la película</h3>
+                <div id="ar-pins" class="ar-pin-list"></div>
+                <details class="map-settings">
+                  <summary>Capas y posición del mapa</summary>
+                  <div class="map-settings-body">
+                    <label class="toggle-row"><span>Territorio principal</span><input type="checkbox" id="chk-confed" checked></label>
+                    <label class="toggle-row"><span>Contexto político e institucional</span><input type="checkbox" id="chk-union" checked></label>
+                    <label class="toggle-row"><span>Zonas de disputa o censura</span><input type="checkbox" id="chk-jimcrow" checked></label>
+                    <div class="slider-group">
+                      <label for="rng-rot">Rotación <strong id="lbl-rot">0°</strong></label>
+                      <input type="range" id="rng-rot" min="-180" max="180" value="0">
+                      <label for="rng-tilt">Inclinación <strong id="lbl-tilt">32°</strong></label>
+                      <input type="range" id="rng-tilt" min="0" max="60" value="32">
+                      <label for="rng-scale">Escala <strong id="lbl-scale">1×</strong></label>
+                      <input type="range" id="rng-scale" min=".7" max="1.35" step=".05" value="1">
+                    </div>
+                  </div>
+                </details>
+              </div>
+              <div id="ar-pin-detail" class="hotspot-card"></div>
+
+              <div id="scan-controls" class="ar-stack" hidden>
+                <h3 class="minor-title">Reconocer un cartel</h3>
+                <p>Usa uno de los seis carteles del catálogo, impreso o en otra pantalla. También puedes reconocerlo desde una foto.</p>
+                <div class="action-line">
+                  <button id="scan-choose" class="btn btn-cyan btn-sm" type="button">Elegir foto</button>
+                  <input type="file" accept="image/*" id="scan-file" hidden>
+                  <a id="scan-reference" class="text-link" href="assets/poster-viento.webp" target="_blank" rel="noopener">Abrir cartel de referencia</a>
+                </div>
+                <button id="scan-manual" type="button" class="small-action">Consultar película seleccionada</button>
+                <div id="holo-card-output" class="holo-card ar-stack" hidden>
+                  <span id="scan-source" class="section-kicker"></span>
+                  <h4 id="scan-film-title"></h4>
+                  <p id="scan-summary"></p>
+                  <div class="action-line">
+                    <button type="button" class="btn btn-cyan btn-sm" id="scan-sheet">Leer ficha</button>
+                    <button type="button" class="small-action" id="scan-read">Escuchar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ar-model-details" class="ar-stack" hidden>
+                <span id="model-film" class="section-kicker"></span>
+                <h3 id="model-title" class="ar-model-title"></h3>
+                <p id="model-description"></p>
+                <div id="character-audio-panel" class="model-use" hidden>
+                  <div id="character-voice-intro">
+                  <h4 class="minor-title">Escucha al personaje</h4>
+                  <p>Monólogo dramatizado creado para CineContexto. No es audio original de la película.</p></div>
+                  <label id="character-animation-label" for="character-animation">Movimiento del personaje</label>
+                  <select id="character-animation" class="neon-input" disabled></select>
+                  <div class="action-line"><button type="button" id="character-play" class="btn btn-cyan btn-sm" disabled>Reproducir voz y movimiento</button><button type="button" id="character-motion" class="btn btn-outline-neon btn-sm" disabled>Pausar movimiento</button></div>
+                  <button type="button" id="character-camera-btn" class="btn btn-outline-neon btn-sm" disabled>Abrir cámara en el navegador</button>
+                  <button type="button" id="character-fullscreen" class="btn btn-outline-neon btn-sm">Visor móvil a pantalla completa</button>
+                  <p id="character-camera-note" class="subtle" hidden>Vista con cámara en directo y personaje superpuesto. No fija el modelo al suelo. Puedes girarlo y ampliarlo.</p>
+                  <audio id="character-audio" controls preload="metadata" style="width:100%;max-width:100%" aria-label="Monólogo del personaje"></audio>
+                  <button id="character-restart" type="button" class="btn btn-outline-neon btn-sm">Reproducir desde el inicio</button>
+                  <p id="character-audio-status" role="status" class="subtle"></p>
+                </div>
+                <div class="model-use">
+                  <p id="model-instructions">Arrastra para girar. Usa dos dedos o la rueda para acercarte.</p>
+                  <button type="button" id="native-launch" class="btn btn-cyan" hidden>Ver en mi espacio</button>
+                  <a id="apple-launch" class="btn btn-cyan" rel="ar" hidden><img alt="" src="assets/favicon.png" width="16" height="16">Ver en mi espacio</a>
+                  <a id="android-launch" class="btn btn-cyan" hidden>Ver en mi espacio</a>
+                  <div id="turntable-controls" class="turntable-controls" hidden>
+                    <div class="action-line">
+                      <button type="button" id="turn-left" class="small-action">Girar a la izquierda</button>
+                      <button type="button" id="turn-right" class="small-action">Girar a la derecha</button>
+                    </div>
+                    <label for="turn-zoom">Zoom</label>
+                    <input id="turn-zoom" type="range" min=".8" max="1.5" step=".05" value="1">
+                  </div>
+                  <button type="button" id="model-retry" class="btn btn-outline-neon btn-sm" hidden>Volver a cargar el modelo</button>
+                </div>
+                <div class="action-line">
+                  <button id="model-sheet" type="button" class="small-action">Leer ficha de la película</button>
+                  <button id="return-map" type="button" class="small-action" hidden>Volver al mapa interactivo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- NUEVA SECCIÓN: LABORATORIO INTERACTIVO DE PUNTO DE VISTA Y MONTAJE -->
+    <section id="laboratorio" class="section-block">
+      <div class="container">
+        <span class="section-kicker">Laboratorio interactivo · Comparador de mirada</span>
+        <h2 class="section-title">¿Qué muestra el encuadre y qué deja fuera?</h2>
+        <p class="section-lead">Selecciona una secuencia clave y alterna entre la <strong>Mirada de la película</strong> y la <strong>Lectura de contexto histórico</strong> para observar cómo cambian el significado y la emoción de la escena.</p>
+
+        <div class="lab-grid">
+          <div class="lab-scene-list" id="lab-scene-list"></div>
+
+          <div class="neon-panel lab-stage">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1rem;">
+                <span id="lab-movie-badge" class="kicker" style="margin:0;">Lo que el viento se llevó · 1939</span>
+                <div class="lens-switch" role="group" aria-label="Cambiar lente de análisis">
+                  <button id="lens-film" class="lens-btn active" onclick="setLabLens('film')">1. Mirada del filme</button>
+                  <button id="lens-context" class="lens-btn" onclick="setLabLens('context')">2. Contexto fuera de campo</button>
+                </div>
+              </div>
+              <h3 id="lab-scene-title" style="font:600 1.65rem/1.18 var(--font-display);margin-bottom:.75rem;">El juramento de Scarlett en Tara</h3>
+              <p id="lab-scene-text" style="font-size:1.02rem;line-height:1.65;color:#e8e4ec;"></p>
+            </div>
+
+            <div style="background:#0e1017;border:1px solid #3c3e4c;border-radius:.65rem;padding:.9rem;">
+              <strong style="display:block;font-size:.82rem;color:var(--neon-amber);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">Pregunta detonadora para debate</strong>
+              <p id="lab-scene-question" style="font-size:.95rem;color:var(--text-main);"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PODCAST -->
+    <section id="podcast" class="section-block">
+      <div class="container">
+        <p class="section-kicker">Podcast · Proyecto de episodio</p>
+        <h2 class="section-title">Memoria y punto de vista</h2>
+        <p class="section-lead">Una conversación de diez minutos sobre Scarlett, la memoria de la Guerra Civil y el lugar de Hattie McDaniel en Hollywood.</p>
+
+        <div class="podcast-layout">
+          <article class="neon-panel podcast-panel">
+            <h3>Escaleta del episodio piloto</h3>
+            <p>Consulta la pauta de conducción, las intervenciones y las preguntas para la persona invitada.</p>
+            <a class="btn btn-cyan btn-sm" href="assets/escaleta-podcast-cinecontexto.pdf" download="escaleta-podcast-cinecontexto.pdf">Descargar escaleta en PDF</a>
+            <details class="escaleta-details">
+              <summary>Leer la escaleta completa</summary>
+              <dl>
+                <dt>00:00–00:45 · Bienvenida y nota de contenido</dt>
+                <dd>Presentar la película y explicar qué representaciones de la esclavitud se comentarán.</dd>
+                <dt>00:45–01:30 · La voz invitada</dt>
+                <dd>Situar la experiencia de la persona invitada y las tres preguntas de la conversación.</dd>
+                <dt>01:30–03:30 · Tara y el punto de vista</dt>
+                <dd>¿Qué sabemos de la plantación a través de Scarlett? ¿Quién podría contarla de otra manera?</dd>
+                <dt>03:30–05:30 · Historia y memoria</dt>
+                <dd>Distinguir una recreación de la Guerra Civil de un testimonio sobre ella.</dd>
+                <dt>05:30–07:20 · La actuación de Hattie McDaniel</dt>
+                <dd>Relacionar su reconocimiento con las oportunidades para los intérpretes de la época.</dd>
+                <dt>07:20–08:55 · La exhibición hoy</dt>
+                <dd>Conversar sobre lo que puede aportar una introducción antes del visionado.</dd>
+                <dt>08:55–10:00 · Cierre y créditos</dt>
+                <dd>Proponer una pista de observación y conducir al público a las fichas y sus fuentes.</dd>
+              </dl>
+            </details>
+          </article>
+
+          <article class="neon-panel podcast-panel">
+            <h3>Audio de apoyo · 2:27</h3>
+            <p>La narración de la videocápsula sirve como punto de partida para la conversación.</p>
+            <audio controls preload="none" src="assets/audio-capsula.mp3" aria-label="Audio de la videocápsula"></audio>
+            <a class="text-link" href="assets/audio-capsula.mp3" download="audio-capsula.mp3">Descargar audio MP3</a>
+            <details class="spotify-opt">
+              <summary>Incrustar episodio de Spotify</summary>
+              <form id="spotify-form">
+                <input class="neon-input" type="url" id="spotify-url-input" placeholder="https://open.spotify.com/episode/…" required>
+                <button class="btn btn-outline-neon btn-sm" type="submit">Abrir reproductor</button>
+              </form>
+              <div id="spotify-player"></div>
+              <p id="spotify-feedback" role="status" class="subtle"></p>
+            </details>
+          </article>
+        </div>
+
+        <h3 class="minor-title">Lecturas en voz alta</h3>
+        <div id="extracts-grid" class="extracts-grid"></div>
+      </div>
+    </section>
+
+    <!-- PARA EL AULA + TRIVIA CON BOLETO DESCARGABLE -->
+    <section id="aula" class="section-block">
+      <div class="container">
+        <span class="section-kicker">Para el aula y el cineclub</span>
+        <h2 class="section-title">Del visionado a la conversación</h2>
+        <p class="section-lead">Secuencia cronometrada en tres momentos: <strong>Mira (3 min)</strong>, <strong>Comprende (5 min)</strong> y <strong>Decide (7 min)</strong>.</p>
+
+        <div class="classroom-grid">
+          <div class="neon-panel" style="padding:1.4rem;display:flex;flex-direction:column;gap:1rem;">
+            <div>
+              <label for="aula-movie-select" style="display:block;font-size:.76rem;font-weight:700;color:var(--neon-cyan);text-transform:uppercase;margin-bottom:.4rem;">Película de la sesión</label>
+              <select id="aula-movie-select" class="neon-input" style="width:100%;" onchange="updateAulaMovie(this.value)"></select>
+            </div>
+
+            <div class="phase-selector">
+              <button id="phase-btn-0" class="phase-btn active" onclick="selectAulaPhase(0)">
+                <strong class="neon-text-amber" style="display:block;font-size:.75rem;">3 MIN</strong>
+                <span style="font-size:.86rem;font-weight:700;">Mira</span>
+              </button>
+              <button id="phase-btn-1" class="phase-btn" onclick="selectAulaPhase(1)">
+                <strong class="neon-text-cyan" style="display:block;font-size:.75rem;">5 MIN</strong>
+                <span style="font-size:.86rem;font-weight:700;">Comprende</span>
+              </button>
+              <button id="phase-btn-2" class="phase-btn" onclick="selectAulaPhase(2)">
+                <strong class="neon-text-magenta" style="display:block;font-size:.75rem;">7 MIN</strong>
+                <span style="font-size:.86rem;font-weight:700;">Decide</span>
+              </button>
+            </div>
+
+            <div class="timer-display-box">
+              <span id="aula-phase-badge" style="font-size:.76rem;font-weight:700;color:var(--neon-amber);text-transform:uppercase;">Momento 1 · Mira (3 minutos)</span>
+              <div id="aula-timer-digits" class="timer-digits">03:00</div>
+              <div class="action-line" style="justify-content:center;">
+                <button class="btn btn-cyan btn-sm" onclick="startAulaTimer()">Iniciar</button>
+                <button class="btn btn-outline-neon btn-sm" onclick="pauseAulaTimer()">Pausar</button>
+                <button class="btn btn-outline-neon btn-sm" onclick="resetAulaTimer()">Reiniciar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="neon-panel" style="padding:1.4rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+            <div id="aula-guide-box" style="display:flex;flex-direction:column;gap:.6rem;"></div>
+
+            <div style="border-top:1px solid var(--border-subtle);padding-top:1rem;">
+              <div class="notes-controls">
+                <label for="aula-notes" style="font-size:.76rem;font-weight:700;color:var(--neon-magenta);text-transform:uppercase;">Cuaderno de notas del grupo (guardado automático)</label>
+                <button class="btn btn-outline-neon btn-sm" onclick="copyAulaNotes()">Copiar resumen</button>
+              </div>
+              <textarea id="aula-notes" rows="4" class="neon-input" style="width:100%;" placeholder="Registra aquí las conclusiones del grupo..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- MINI QUIZ Y BOLETO DE CINECONTEXTO -->
+        <div class="quiz-ticket-grid">
+          <div class="neon-panel" style="padding:1.4rem;">
+            <span class="kicker">Autoevaluación rápida · 6 fichas</span>
+            <h3 class="minor-title">Trivia de contexto histórico</h3>
+            <p class="subtle" id="quiz-progress">Pregunta 1 de 6</p>
+            <p id="quiz-question" style="font-weight:700;font-size:1.05rem;margin:.75rem 0;"></p>
+            <div id="quiz-options"></div>
+            <p id="quiz-feedback" style="margin-top:.75rem;font-size:.93rem;color:var(--neon-cyan);"></p>
+            <div class="action-line" style="margin-top:.9rem;">
+              <button id="quiz-next-btn" class="btn btn-cyan btn-sm" onclick="nextQuizQuestion()" hidden>Siguiente pregunta</button>
+              <button class="small-action" onclick="resetQuiz()">Reiniciar trivia</button>
+            </div>
+          </div>
+
+          <div class="cinema-ticket" id="cinema-ticket">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="kicker" style="margin:0;color:var(--neon-amber);">PASE DE CINECLUB · AR</span>
+                <span style="font-family:monospace;font-size:.8rem;color:var(--text-muted);">1915–2019</span>
+              </div>
+              <h3 style="font:700 1.55rem/1.15 var(--font-display);margin:.35rem 0;">CineContexto</h3>
+              <p class="subtle" style="font-size:.88rem;">Escribe tu nombre para emitir tu boleto de participación y registrar tu puntaje de contextualización.</p>
+              <input id="ticket-name-input" class="neon-input" style="width:100%;margin-top:.65rem;" placeholder="Tu nombre o equipo..." oninput="updateTicketPreview()">
+            </div>
+            <div style="background:#0d0e14;padding:.8rem;border-radius:.55rem;border:1px solid #3c3e4c;">
+              <p style="font-size:.85rem;color:var(--text-muted);">Espectador/a: <strong id="ticket-holder" style="color:#fff;">Invitado/a de Cineclub</strong></p>
+              <p style="font-size:.85rem;color:var(--text-muted);">Aciertos de contexto: <strong id="ticket-score" class="neon-text-cyan">0 / 6</strong></p>
+              <p style="font-size:.85rem;color:var(--text-muted);">Ficha recomendada: <strong id="ticket-rec" class="neon-text-magenta">El nacimiento de una nación (1915)</strong></p>
+            </div>
+            <div class="ticket-stub">
+              <span>SALA: AULA CRÍTICA</span>
+              <span>FILA: AR · BUTACA: 01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR -->
+    <section id="qr" class="section-block">
+      <div class="container">
+        <div class="neon-panel qr-card">
+          <div>
+            <p class="section-kicker">Acceso para el aula</p>
+            <h2 class="section-title">Comparte CineContexto</h2>
+            <p class="section-lead">Escanea el código para abrir este sitio en tu celular y probar la cámara en Realidad Aumentada. También puedes descargarlo para proyectarlo en clase.</p>
+            <div class="action-line" style="margin:1rem 0">
+              <a class="btn btn-cyan btn-sm" href="assets/CineContexto_QR_cinecontextoapp_v6.png" download="CineContexto_QR.png">Descargar QR en PNG</a>
+              <button class="btn btn-outline-neon btn-sm" id="copy-site">Copiar enlace</button>
+            </div>
+            <a class="text-link" href="https://cinecontextoapp.netlify.app/#alex-3d">Abrir sitio público de CineContexto</a>
+          </div>
+          <figure>
+            <img src="assets/CineContexto_QR_cinecontextoapp_v6.svg" alt="Código QR que abre https://cinecontextoapp.netlify.app/#alex-3d" width="175" height="175">
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container section-top">
+      <p><strong>CineContexto</strong> · Proyecto académico de Karen Alexa García González</p>
+      <a class="text-link" href="#inicio">Volver al inicio</a>
+    </div>
+  </footer>
+
+  <!-- MODAL DE LECTURA DE FICHAS -->
+  <dialog id="movie-modal" class="read-dialog" aria-labelledby="m-title">
+    <div class="read-head">
+      <div>
+        <p class="kicker" id="m-meta"></p>
+        <h2 id="m-title"></h2>
+      </div>
+      <button type="button" id="close-modal" class="btn btn-outline-neon btn-sm">Cerrar</button>
+    </div>
+    <nav class="read-nav" aria-label="Secciones de la ficha">
+      <button type="button" data-jump="contexto">Contexto</button>
+      <button type="button" data-jump="escenas">Escenas</button>
+      <button type="button" data-jump="aula">Aula</button>
+      <button type="button" data-jump="fuentes">Fuentes</button>
+    </nav>
+    <div id="m-body" class="read-content" tabindex="0"></div>
+    <div class="read-actions">
+      <a id="m-pdf" class="btn btn-cyan btn-sm" download>Descargar PDF</a>
+      <button id="m-speak" class="btn btn-outline-neon btn-sm">Escuchar ficha</button>
+      <button id="m-stop" class="small-action">Detener lectura</button>
+    </div>
+  </dialog>
+
+  <button id="global-stop" class="btn btn-magenta btn-sm" hidden onclick="stopSpeech()">■ Detener lectura en voz alta</button>
+  <div role="status" aria-live="polite" id="toast-stack"></div>
+
+  <!-- PLANTILLAS DE LAS 6 FICHAS -->
+  <template id="sheet-lo-que-el-viento"><div class="sheet-text"><div class="sheet-intro"><img src="assets/poster-viento.webp" alt="Cartel de Lo que el viento se llevó"><div><p class="subtle"><em>Gone with the Wind · 1939 · Victor Fleming · Estados Unidos</em></p><h4>Sinopsis</h4><p>Scarlett O’Hara crece en Tara, una plantación de Georgia. Al comenzar la Guerra Civil, lo que más le preocupa es que Ashley Wilkes se case con otra mujer. A medida que avanza la guerra, conseguir comida y conservar la tierra ocupan el lugar de los bailes. La película sigue sus pérdidas tan de cerca que resulta fácil confundir el destino de una familia propietaria con el de todo el sur.</p></div></div><p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Incluye representaciones racistas de personas esclavizadas, violencia de guerra y una escena de coerción sexual dentro del matrimonio.</p><section data-part="contexto"><h3>Contexto histórico y recepción</h3><h4>Dos momentos en la historia del sur</h4><p>La acción comienza en 1861. La película llegó a las salas en 1939, cuando la segregación racial todavía regía la vida pública en el sur de Estados Unidos. Entre ambas fechas cobró fuerza la llamada Causa Perdida, una interpretación que idealizaba a la Confederación y restaba importancia a la esclavitud.</p><h4>La actriz y la mesa de los Óscar</h4><p>Hattie McDaniel, intérprete de Mammy, quedó fuera de la gala de estreno en Atlanta junto con otros integrantes negros del reparto. En 1940 se convirtió en la primera persona negra en ganar un Óscar. En la ceremonia tuvo que sentarse en una mesa separada de sus compañeros. Décadas después, en 2020, HBO Max retiró temporalmente la película y la repuso con una introducción de la historiadora Jacqueline Stewart.</p></section><section data-part="escenas"><h3>Lectura de escenas</h3><h4>Antes de la fiesta</h4><p>Mientras ayuda a Scarlett a prepararse para visitar Twelve Oaks, Mammy insiste en que coma antes de salir. Observa cuánto aprendemos sobre los deseos de la joven, y qué poco llegamos a saber sobre la mañana de quien la viste.</p><h4>Una plaza llena de heridos</h4><p>En Atlanta, Scarlett busca al médico entre soldados heridos. La cámara se eleva hasta que una bandera confederada domina la composición. Vale la pena detenerse en esa bandera y pensar a qué comunidad invita a llorar la película.</p><h4>El juramento de Scarlett</h4><p>Al volver a Tara, Scarlett jura que nunca volverá a pasar hambre. Observa el suelo que ocupa el encuadre: antes de la guerra, otras personas ya lo cultivaban y tenían escaso control sobre el alimento que producían.</p></section><section data-part="aula"><h3>Para el aula</h3><p>En parejas, redacten dos pies de foto para la escena de Tara. En el primero, describan lo que se ve y se oye. En el segundo, expliquen quién trabajaba esa tierra.</p></section><section data-part="fuentes"><h3>Fuentes para consultar</h3><ul><li><a href="https://www.loc.gov/static/programs/national-film-preservation-board/documents/gwtw.pdf" target="_blank" rel="noopener">Biblioteca del Congreso de EE. UU. · Ensayo de Molly Haskell</a></li><li><a href="https://artshumanities.uchicago.edu/why-we-cant-turn-away-gone-wind" target="_blank" rel="noopener">Universidad de Chicago · Jacqueline Stewart</a></li></ul></section></div></template>
+
+  <template id="sheet-nacimiento-nacion"><div class="sheet-text"><div class="sheet-intro"><img src="assets/poster-nacion.webp" alt="Cartel de El nacimiento de una nación"><div><p class="subtle"><em>The Birth of a Nation · 1915 · D. W. Griffith · Estados Unidos</em></p><h4>Sinopsis</h4><p>Los Stoneman, del norte de Estados Unidos, y los Cameron, del sur, ven interrumpidos sus vínculos por la Guerra Civil. En la segunda parte, Griffith presenta la participación política de los afroamericanos durante la Reconstrucción como una amenaza y asigna al Ku Klux Klan el papel de salvador.</p></div></div><p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Contiene propaganda supremacista, caricaturas racistas y uso de blackface.</p><section data-part="contexto"><h3>Contexto histórico y recepción</h3><h4>Quién pudo ocupar un cargo público</h4><p>Tras la Guerra Civil, personas que habían vivido bajo la esclavitud reclamaron educación, tierra y representación política. En Carolina del Sur, Robert Smalls participó en la convención constitucional de 1868 y llegó al Congreso de Estados Unidos.</p><h4>Los espectadores que protestaron en 1915</h4><p>La NAACP organizó protestas desde el estreno, distribuyó un folleto de Mary White Ovington y se manifestó frente a las salas.</p></section><section data-part="escenas"><h3>Lectura de escenas</h3><h4>Una asamblea convertida en caricatura</h4><p>La secuencia de la legislatura concentra la atención en gestos exagerados y blackface, preparando una burla antes de conocer propuesta política alguna.</p><h4>El montaje de la cabalgata</h4><p>Los cortes alternan entre una cabaña sitiada y los jinetes del Klan. Griffith entrega el lugar del héroe a una organización que recurrió al terror para imponer la supremacía blanca.</p></section><section data-part="aula"><h3>Para el aula</h3><p>Armen en papel seis tarjetas con el orden de los planos de una secuencia y añadan una séptima tarjeta con un dato de la biografía de Robert Smalls.</p></section><section data-part="fuentes"><h3>Fuentes para consultar</h3><ul><li><a href="https://www.loc.gov/exhibits/naacp/founding-and-early-years.html#obj22" target="_blank" rel="noopener">Biblioteca del Congreso · Protesta de la NAACP en 1915</a></li></ul></section></div></template>
+
+  <template id="sheet-joker"><div class="sheet-text"><div class="sheet-intro"><img src="assets/poster-joker.webp" alt="Cartel de Joker"><div><p class="subtle"><em>2019 · Todd Phillips · Estados Unidos</em></p><h4>Sinopsis</h4><p>Arthur Fleck trabaja de payaso en Ciudad Gótica y sueña con hacer reír. Cuando una actuación fallida llega al programa de televisión de Murray Franklin, Arthur queda expuesto a la burla pública.</p></div></div><p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Contiene violencia armada, homicidios y humillación pública.</p><section data-part="contexto"><h3>Contexto histórico y recepción</h3><h4>Una ciudad anterior al héroe</h4><p>Situada entre finales de los setenta y principios de los ochenta, la huelga de basura y los recortes sociales ocupan el trayecto diario del protagonista.</p><h4>El consultorio que desaparece</h4><p>El recorte del servicio social deja sin espacio de atención tanto a Arthur como a su trabajadora social.</p></section><section data-part="escenas"><h3>Lectura de escenas</h3><h4>La sonrisa frente al espejo</h4><p>Arthur usa los dedos para sostener una sonrisa mientras corre una lágrima: el trabajo físico que le exige parecer alegre.</p><h4>El invitado de Murray</h4><p>Las risas que antes escuchaba desde su sillón ahora lo rodean en el estudio televisivo.</p></section><section data-part="aula"><h3>Para el aula</h3><p>Dibujen tres encuadres del programa de Murray e intercambien el orden de dos planos para analizar cómo cambia el juicio sobre Arthur.</p></section><section data-part="fuentes"><h3>Fuentes para consultar</h3><ul><li><a href="https://www.labiennale.org/en/cinema/2019/venezia-76-competition/joker" target="_blank" rel="noopener">La Biennale di Venezia · Declaración de Todd Phillips</a></li></ul></section></div></template>
+
+  <template id="sheet-haz-lo-correcto"><div class="sheet-text"><div class="sheet-intro"><img src="assets/poster-haz.webp" alt="Cartel de Haz lo correcto"><div><p class="subtle"><em>Do the Right Thing · 1989 · Spike Lee · Estados Unidos</em></p><h4>Sinopsis</h4><p>En un día de calor en Bedford-Stuyvesant, Brooklyn, Mookie reparte pizzas para Sal. En la pared de la pizzería solo hay retratos de figuras italoestadounidenses, abriendo una disputa sobre pertenencia en el barrio.</p></div></div><p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Incluye violencia policial y la muerte de un personaje negro.</p><section data-part="contexto"><h3>Contexto histórico y recepción</h3><h4>Nueva York antes del estreno</h4><p>Entre los antecedentes figura el ataque racista de Howard Beach en 1986 y la memoria de Michael Griffith y Michael Stewart.</p></section><section data-part="escenas"><h3>Lectura de escenas</h3><h4>Lo que se cuelga en una pared</h4><p>Sal defiende sus raíces; Buggin Out reclama representación para la clientela negra que sostiene el negocio.</p><h4>La fotografía entre las ruinas</h4><p>Smiley coloca en la pared quemada una fotografía de Martin Luther King Jr. y Malcolm X.</p></section><section data-part="aula"><h3>Para el aula</h3><p>Dibujen el interior de la pizzería y asignen a Sal, Mookie y Buggin Out una frase sobre lo que arriesga cada uno.</p></section><section data-part="fuentes"><h3>Fuentes para consultar</h3><ul><li><a href="https://www.criterion.com/films/286-do-the-right-thing" target="_blank" rel="noopener">The Criterion Collection · Do the Right Thing</a></li></ul></section></div></template>
+
+  <template id="sheet-naranja-mecanica"><div class="sheet-text"><div class="sheet-intro"><img src="assets/poster-naranja.webp" alt="Cartel de La naranja mecánica"><div><p class="subtle"><em>A Clockwork Orange · 1971 · Stanley Kubrick · Reino Unido y Estados Unidos</em></p><h4>Sinopsis</h4><p>En prisión, Alex se somete al tratamiento Ludovico para adelantar su libertad, asociando violencia con malestar físico extremo.</p></div></div><p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Incluye violencia sexual, agresiones y coerción médica.</p><section data-part="contexto"><h3>Contexto histórico y recepción</h3><h4>Qué ocurrió en el Reino Unido</h4><p>Clasificada con categoría X en 1971, Kubrick solicitó su retiro de la distribución británica en 1973 tras amenazas y polémica en prensa; volvió a salas en el año 2000.</p></section><section data-part="escenas"><h3>Lectura de escenas</h3><h4>Beethoven en la sala de proyección</h4><p>Alex permanece sujeto ante una pantalla; a diferencia de él, el espectador en el cine conserva la posibilidad de cerrar los ojos.</p></section><section data-part="aula"><h3>Para el aula</h3><p>Distingan en tres tarjetas quién tomó cada decisión: clasificación de 1971, retiro de 1973 y reestreno de 2000.</p></section><section data-part="fuentes"><h3>Fuentes para consultar</h3><ul><li><a href="https://www.bbfc.co.uk/case-studies/a-clockwork-orange" target="_blank" rel="noopener">BBFC · Expediente de clasificación</a></li></ul></section></div></template>
+
+  <template id="sheet-apocalipsis-ahora"><div class="sheet-text"><div class="sheet-intro"><img src="assets/poster-apocalipsis.webp" alt="Cartel de Apocalipsis ahora"><div><p class="subtle"><em>Apocalypse Now · 1979 · Francis Ford Coppola · Estados Unidos</em></p><h4>Sinopsis</h4><p>Durante la guerra de Vietnam, el capitán Willard remonta el río Nung para eliminar al coronel Kurtz en Camboya.</p></div></div><p class="content-warning"><strong class="warn-label">Nota de contenido. </strong>Contiene violencia bélica y muertes de civiles.</p><section data-part="contexto"><h3>Contexto histórico y recepción</h3><h4>Construir Vietnam en Filipinas</h4><p>La producción utilizó helicópteros de las fuerzas armadas filipinas, que incluso interrumpieron el rodaje para acudir a operaciones reales.</p></section><section data-part="escenas"><h3>Lectura de escenas</h3><h4>Quién escucha a Wagner</h4><p>La música de Wagner sale de los helicópteros como acompañamiento épico para los soldados y como amenaza mortal para los escolares en tierra.</p><h4>La cámara dentro del combate</h4><p>Un equipo de televisión pide a los soldados que avancen sin mirar al lente, exponiendo la puesta en escena documental.</p></section><section data-part="aula"><h3>Para el aula</h3><p>Dibujen dos viñetas del mismo ataque: una desde el aire y otra desde tierra.</p></section><section data-part="fuentes"><h3>Fuentes para consultar</h3><ul><li><a href="https://catalog.afi.com/Film/67464-APOCALYPSE-NOW" target="_blank" rel="noopener">American Film Institute · Expediente de rodaje</a></li></ul></section></div></template>
+
+  <script>
+    const MOVIES_META = {
+      'lo-que-el-viento': {
+        title: 'Lo que el viento se llevó',
+        year: '1939',
+        director: 'Victor Fleming',
+        axis: 'Memoria y mito',
+        pdf: 'assets/fichas/lo-que-el-viento-se-llevo.pdf',
+        holoSummary: 'Estrenada en pleno régimen de segregación Jim Crow (1939). Idealiza el Sur esclavista mediante el mito de la Causa Perdida. Hattie McDaniel ganó el Óscar en 1940 pero fue sentada en una mesa segregada.',
+        aulaPhases: [
+          { title: 'Mira · El encuadre de Tara', prompt: 'Observa la silueta de Scarlett contra el cielo de Georgia y escucha la música de Max Steiner. ¿Qué emoción busca despertar la cámara?' },
+          { title: 'Comprende · La tierra trabajada', prompt: 'Contrasta el juramento de propiedad con el hecho histórico: ¿quiénes cultivaban esa tierra antes de 1861 sin recibir salario ni libertad?' },
+          { title: 'Decide · La introducción hoy', prompt: 'Si programaras esta película en un cineclub universitario, ¿qué advertencia o contexto incluirías antes de apagar las luces?' }
+        ]
+      },
+      'nacimiento-nacion': {
+        title: 'El nacimiento de una nación',
+        year: '1915',
+        director: 'D. W. Griffith',
+        axis: 'Racismo y propaganda',
+        pdf: 'assets/fichas/el-nacimiento-de-una-nacion.pdf',
+        holoSummary: 'Hito del montaje narrativo usado como propaganda supremacista. Emplea blackface y glorifica al Ku Klux Klan, provocando protestas históricas de la NAACP desde 1915.',
+        aulaPhases: [
+          { title: 'Mira · Ritmo de rescate', prompt: 'Analiza el montaje paralelo entre la cabaña sitiada y los jinetes. ¿Cómo manipula la velocidad de corte la ansiedad del espectador?' },
+          { title: 'Comprende · Robert Smalls', prompt: 'Compara la caricatura de los legisladores negros con la biografía real de Robert Smalls, congresista afroamericano durante la Reconstrucción.' },
+          { title: 'Decide · Técnica e ideología', prompt: '¿Cómo enseñar innovación técnica cinematográfica sin blanquear el impacto violento que tuvo la cinta en su estreno?' }
+        ]
+      },
+      'joker': {
+        title: 'Joker',
+        year: '2019',
+        director: 'Todd Phillips',
+        axis: 'Violencia y responsabilidad',
+        pdf: 'assets/fichas/joker.pdf',
+        holoSummary: 'Ambientada en una urbe en crisis institucional (finales de los 70). Examina el abandono de servicios de salud mental y la espectacularización televisiva de la humillación.',
+        aulaPhases: [
+          { title: 'Mira · La sonrisa forzada', prompt: 'Fíjate en el primer plano frente al espejo del camerino. ¿Qué diferencia hay entre el gesto físico y la emoción real de Arthur?' },
+          { title: 'Comprende · Tres piezas del relato', prompt: 'Distingue entre el recorte del consultorio social, la burla en televisión y las decisiones violentas de Arthur.' },
+          { title: 'Decide · El rol del espectáculo', prompt: '¿Qué responsabilidad tiene el programa de Murray Franklin al convertir el sufrimiento ajeno en entretenimiento?' }
+        ]
+      },
+      'haz-lo-correcto': {
+        title: 'Haz lo correcto',
+        year: '1989',
+        director: 'Spike Lee',
+        axis: 'Racismo y vida cotidiana',
+        pdf: 'assets/fichas/haz-lo-correcto.pdf',
+        holoSummary: 'Rodada en Bedford-Stuyvesant, Brooklyn. El conflicto por los retratos en la pizzería de Sal dialoga con casos reales de violencia racial en Nueva York como Howard Beach (1986).',
+        aulaPhases: [
+          { title: 'Mira · El muro de la fama', prompt: 'Observa cómo se posicionan Sal, Mookie y Buggin Out frente a los retratos de la pizzería. ¿Quién tiene el control espacial del local?' },
+          { title: 'Comprende · Memoria de Brooklyn', prompt: 'Conecta el silencio repentino de la grabadora de Radio Raheem con la dedicatoria final a las víctimas de violencia policial.' },
+          { title: 'Decide · Pertenencia comunitaria', prompt: '¿Qué significa pertenecer a un barrio cuando quienes consumen y trabajan en él no ven reflejada su historia?' }
+        ]
+      },
+      'naranja-mecanica': {
+        title: 'La naranja mecánica',
+        year: '1971',
+        director: 'Stanley Kubrick',
+        axis: 'Violencia y libre albedrío',
+        pdf: 'assets/fichas/la-naranja-mecanica.pdf',
+        holoSummary: 'Retirada de cines en Reino Unido en 1973 a petición del propio Kubrick tras una intensa polémica mediática, regresando hasta el año 2000.',
+        aulaPhases: [
+          { title: 'Mira · El método Ludovico', prompt: 'Observa a Alex sujeto frente a la pantalla con los párpados forzados. ¿En qué se parece y en qué se diferencia del espectador de cine?' },
+          { title: 'Comprende · Clasificación vs. Retiro', prompt: 'Diferencia la clasificación X del organismo británico (1971) de la retirada voluntaria solicitada por Kubrick (1973).' },
+          { title: 'Decide · Libertad moral', prompt: 'Si una persona deja de actuar con violencia solo por condicionamiento físico, ¿existe una verdadera elección ética?' }
+        ]
+      },
+      'apocalipsis-ahora': {
+        title: 'Apocalipsis ahora',
+        year: '1979',
+        director: 'Francis Ford Coppola',
+        axis: 'Guerra y puesta en escena',
+        pdf: 'assets/fichas/apocalipsis-ahora.pdf',
+        holoSummary: 'Filmada en Filipinas con helicópteros militares reales. Cuestiona cómo el cine y la televisión convierten la guerra de Vietnam en espectáculo audiovisual.',
+        aulaPhases: [
+          { title: 'Mira · Ventilador y helicópteros', prompt: 'Escucha cómo el sonido de las aspas del ventilador de hotel se funde con los rotores de combate en Vietnam.' },
+          { title: 'Comprende · La perspectiva de Wagner', prompt: 'Analiza el contraste de montaje entre los soldados escuchando a Wagner y los niños en la escuela de la aldea.' },
+          { title: 'Decide · El documental escenificado', prompt: 'Cuando un equipo de TV pide a los soldados "no mirar a la cámara", ¿qué pasa con la idea de verdad documental?' }
+        ]
+      }
+    };
+
+    const VC_CHAPTERS = [
+      { start: 0, end: 28, time: '00:00', title: '1. El estreno de 1939 y el mito de Tara', desc: 'Cómo Hollywood convirtió una plantación esclavista en símbolo de nostalgia romántica.' },
+      { start: 28, end: 64, time: '00:28', title: '2. La Causa Perdida en pantalla', desc: 'La distancia histórica entre 1861 y la segregación racial vigente en 1939.' },
+      { start: 64, end: 105, time: '01:04', title: '3. Hattie McDaniel y los Óscar de 1940', desc: 'El primer Óscar para una actriz afroamericana y la segregación dentro de la propia ceremonia.' },
+      { start: 105, end: 147, time: '01:45', title: '4. El debate de exhibición en 2020', desc: 'Por qué contextualizar con una introducción histórica es distinto a borrar o censurar una obra.' }
+    ];
+
+    function initVideocapsula() {
+      const list = document.getElementById('vc-chapters-list');
+      const video = document.getElementById('capsulaVideo');
+      const captionEl = document.getElementById('vc-caption-text');
+      const timeEl = document.getElementById('vc-time-readout');
+      const fallback = document.getElementById('vc-fallback-box');
+
+      VC_CHAPTERS.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chapter-btn' + (idx === 0 ? ' active' : '');
+        btn.innerHTML = `<time>${ch.time}</time><strong>${ch.title}</strong><p>${ch.desc}</p>`;
+        btn.onclick = () => {
+          video.currentTime = ch.start;
+          video.play().catch(() => {});
+          updateActiveChapter(ch.start);
+        };
+        list.appendChild(btn);
+      });
+
+      function updateActiveChapter(sec) {
+        const idx = VC_CHAPTERS.findIndex(c => sec >= c.start && sec < c.end);
+        const current = VC_CHAPTERS[idx >= 0 ? idx : 0];
+        captionEl.textContent = `${current.title}: ${current.desc}`;
+        document.querySelectorAll('.chapter-btn').forEach((b, i) => b.classList.toggle('active', i === (idx >= 0 ? idx : 0)));
+      }
+
+      updateActiveChapter(0);
+
+      video.addEventListener('timeupdate', () => {
+        const cur = Math.floor(video.currentTime);
+        const mm = String(Math.floor(cur / 60)).padStart(2, '0');
+        const ss = String(cur % 60).padStart(2, '0');
+        timeEl.textContent = `${mm}:${ss} / 02:27`;
+        updateActiveChapter(video.currentTime);
+      });
+
+      video.addEventListener('error', () => { fallback.hidden = false; });
+      document.getElementById('vc-retry').onclick = () => { fallback.hidden = true; video.load(); };
+      document.getElementById('read-cue').onclick = () => speakText(captionEl.textContent);
+    }
+
+    function initCatalog() {
+      const searchInput = document.getElementById('catalog-search');
+      const chips = document.querySelectorAll('.chip-btn');
+      const cards = document.querySelectorAll('.movie-card');
+      const countEl = document.getElementById('catalog-count');
+      const emptyEl = document.getElementById('empty');
+      let activeAxis = 'Todos';
+
+      function filterCards() {
+        const q = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const axisMatch = activeAxis === 'Todos' || card.dataset.axis === activeAxis;
+          const textMatch = !q || card.dataset.search.includes(q) || card.textContent.toLowerCase().includes(q);
+          const show = axisMatch && textMatch;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        countEl.textContent = `${visible} de ${cards.length} películas`;
+        emptyEl.hidden = visible > 0;
+      }
+
+      searchInput.addEventListener('input', filterCards);
+      chips.forEach(chip => {
+        chip.onclick = () => {
+          chips.forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+          chip.classList.add('active');
+          chip.setAttribute('aria-pressed', 'true');
+          activeAxis = chip.dataset.axis;
+          filterCards();
+        };
+      });
+
+      document.getElementById('clear-search').onclick = () => {
+        searchInput.value = '';
+        chips[0].click();
+      };
+
+      const modal = document.getElementById('movie-modal');
+      const mTitle = document.getElementById('m-title');
+      const mMeta = document.getElementById('m-meta');
+      const mBody = document.getElementById('m-body');
+      const mPdf = document.getElementById('m-pdf');
+
+      document.querySelectorAll('[data-sheet]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          const key = btn.dataset.sheet;
+          const meta = MOVIES_META[key];
+          const tpl = document.getElementById(`sheet-${key}`);
+          if (!meta || !tpl) return;
+          mTitle.textContent = meta.title;
+          mMeta.textContent = `${meta.year} · ${meta.director} · ${meta.axis}`;
+          mBody.innerHTML = '';
+          mBody.appendChild(tpl.content.cloneNode(true));
+          mPdf.href = meta.pdf;
+          modal.showModal();
+          document.body.classList.add('has-dialog');
+          mBody.scrollTop = 0;
+        });
+      });
+
+      document.getElementById('close-modal').onclick = () => { modal.close(); document.body.classList.remove('has-dialog'); stopSpeech(); };
+      modal.addEventListener('close', () => document.body.classList.remove('has-dialog'));
+
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.onclick = () => {
+          const target = mBody.querySelector(`[data-part="${btn.dataset.jump}"]`);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        };
+      });
+
+      document.getElementById('m-speak').onclick = () => speakText(mBody.textContent);
+      document.getElementById('m-stop').onclick = stopSpeech;
+    }
+
+    function readSheet(key) {
+      const tpl = document.getElementById(`sheet-${key}`);
+      if (tpl) speakText(tpl.content.textContent);
+    }
+
+    const AR_DATA = {
+      'lo-que-el-viento': {
+        hudTitle: 'Lo que el viento se llevó (1939)',
+        hudSub: 'Contexto 1861–1873: Guerra Civil y Sur esclavista',
+        legend: [
+          { color: '#ff78aa', label: 'Estados Confederados (Sur)' },
+          { color: '#7de3cf', label: 'Estados de la Unión' },
+          { color: '#ffce7e', label: 'Leyes Jim Crow (1939)' }
+        ],
+        pins: [
+          {
+            name: 'Plantación Tara (Georgia)',
+            x: 340, y: 195,
+            filmView: 'Hogar idílico y centro emocional de la familia O’Hara; la tierra representa nobleza y sacrificio.',
+            histView: 'En 1860, Georgia contaba con más de 460,000 personas esclavizadas cuya labor sostenía la economía algodonera.'
+          },
+          {
+            name: 'Plaza de Atlanta (1864)',
+            x: 310, y: 165,
+            filmView: 'Grúa ascendente que muestra cientos de soldados confederados heridos bajo la bandera del Sur.',
+            histView: 'Omite el papel de los regimientos afroamericanos de la Unión y el impacto sobre la población liberada.'
+          },
+          {
+            name: 'Teatro Loew’s Grand (1939)',
+            x: 375, y: 150,
+            filmView: 'Gala triunfal de estreno en Atlanta celebrada como evento cultural del año.',
+            histView: 'Hattie McDaniel y todo el elenco negro tuvieron prohibida la entrada por las leyes de segregación.'
+          }
+        ]
+      },
+      'nacimiento-nacion': {
+        hudTitle: 'El nacimiento de una nación (1915)',
+        hudSub: 'Contexto 1861–1877: Reconstrucción y resistencia',
+        legend: [
+          { color: '#ff78aa', label: 'Distritos Reconstrucción' },
+          { color: '#7de3cf', label: 'Protestas NAACP (1915)' },
+          { color: '#ffce7e', label: 'Representación política negra' }
+        ],
+        pins: [
+          {
+            name: 'Legislatura Carolina del Sur',
+            x: 380, y: 180,
+            filmView: 'Caricatura racista con actores en blackface mostrando caos e incompetencia.',
+            histView: 'Legisladores como Robert Smalls impulsaron la primera educación pública gratuita y derechos civiles en el estado.'
+          },
+          {
+            name: 'Piedmont / Cabaña sitiada',
+            x: 330, y: 190,
+            filmView: 'El Ku Klux Klan cabalga como ejército salvador de las familias blancas del Sur.',
+            histView: 'El Klan operó como grupo paramilitar terrorista contra votantes negros y aliados republicanos.'
+          },
+          {
+            name: 'Nueva York y Boston (1915)',
+            x: 425, y: 85,
+            filmView: 'Éxito comercial en grandes salas de estreno.',
+            histView: 'La NAACP y activistas como Lillian Wald encabezaron marchas y campañas de denuncia contra la cinta.'
+          }
+        ]
+      },
+      'joker': {
+        hudTitle: 'Joker (2019)',
+        hudSub: 'Ciudad Gótica · Crisis urbana finales años 70',
+        legend: [
+          { color: '#ff78aa', label: 'Zonas de abandono social' },
+          { color: '#7de3cf', label: 'Circuito mediático / TV' },
+          { color: '#ffce7e', label: 'Protestas callejeras' }
+        ],
+        pins: [
+          {
+            name: 'Oficina de Servicios Sociales',
+            x: 210, y: 185,
+            filmView: 'Espacio frío donde se anuncia el cierre del programa por recortes presupuestarios.',
+            histView: 'Refleja la desinstitucionalización psiquiátrica y los recortes urbanos en Nueva York durante los años 70-80.'
+          },
+          {
+            name: 'Escaleras del Bronx / Barrio',
+            x: 265, y: 145,
+            filmView: 'Transformación coreográfica de Arthur tras abrazar su identidad violenta.',
+            histView: 'Contrasta el aislamiento individual con la apropiación colectiva de su imagen como símbolo de protesta.'
+          },
+          {
+            name: 'Estudio de Murray Franklin',
+            x: 375, y: 125,
+            filmView: 'Escenario televisivo donde Arthur pasa de objeto de burla a perpetrador en vivo.',
+            histView: 'Critica el formato de entretenimiento nocturno que convierte la vulnerabilidad en espectáculo.'
+          }
+        ]
+      },
+      'haz-lo-correcto': {
+        hudTitle: 'Haz lo correcto (1989)',
+        hudSub: 'Bedford-Stuyvesant, Brooklyn · Verano 1989',
+        legend: [
+          { color: '#ff78aa', label: 'Pizzería de Sal (Muro)' },
+          { color: '#7de3cf', label: 'Espacio vecinal / Radio' },
+          { color: '#ffce7e', label: 'Memoria anti-violencia NY' }
+        ],
+        pins: [
+          {
+            name: 'Sal’s Famous Pizzeria',
+            x: 260, y: 165,
+            filmView: 'Negocio familiar cuyo muro exhibe solo celebridades italoestadounidenses.',
+            histView: 'Abre el debate sobre representación cultural en comercios sostenidos por una comunidad mayoritariamente negra.'
+          },
+          {
+            name: 'Esquina de Radio Raheem',
+            x: 335, y: 185,
+            filmView: 'La grabadora con "Fight the Power" marca presencia sonora en el espacio público.',
+            histView: 'Evoca casos reales en Nueva York como Michael Stewart (1983) y Eleanor Bumpurs.'
+          },
+          {
+            name: 'Emisora We Love Radio',
+            x: 215, y: 120,
+            filmView: 'Mister Señor Love Daddy narra el pulso térmico y social de la cuadra.',
+            histView: 'La radio comunitaria funcionaba como red de identidad y alerta vecinal en Brooklyn.'
+          }
+        ]
+      },
+      'naranja-mecanica': {
+        hudTitle: 'La naranja mecánica (1971)',
+        hudSub: 'Reino Unido · Debate sobre violencia y censura',
+        legend: [
+          { color: '#ff78aa', label: 'Control estatal / Ludovico' },
+          { color: '#7de3cf', label: 'Clasificación BBFC (1971)' },
+          { color: '#ffce7e', label: 'Retiro voluntario (1973–2000)' }
+        ],
+        pins: [
+          {
+            name: 'Bar Lácteo Korova',
+            x: 230, y: 175,
+            filmView: 'Estética pop simétrica donde Alex interpela directamente al espectador.',
+            histView: 'La cosificación visual adelanta la violencia ejercida por la pandilla antes de cualquier justificación.'
+          },
+          {
+            name: 'Centro Médico Ludovico',
+            x: 325, y: 150,
+            filmView: 'Condicionamiento aversivo que elimina el impulso violento junto con el gusto por Beethoven.',
+            histView: 'Debate filosófico británico de los 60-70 sobre conductismo y libre albedrío.'
+          },
+          {
+            name: 'Salas de cine Reino Unido',
+            x: 390, y: 115,
+            filmView: 'Exhibición íntegra aprobada con categoría X para adultos en 1971.',
+            histView: 'Retirada en 1973 a petición de Stanley Kubrick; reestrenada oficialmente hasta el año 2000.'
+          }
+        ]
+      },
+      'apocalipsis-ahora': {
+        hudTitle: 'Apocalipsis ahora (1979)',
+        hudSub: 'Río Nung (Vietnam / Camboya) · Rodaje en Filipinas',
+        legend: [
+          { color: '#ff78aa', label: 'Ruta río arriba hacia Kurtz' },
+          { color: '#7de3cf', label: 'Base logística Filipinas' },
+          { color: '#ffce7e', label: 'Puesta en escena mediática' }
+        ],
+        pins: [
+          {
+            name: 'Hotel en Saigón',
+            x: 210, y: 205,
+            filmView: 'El ventilador de techo se funde sonoramente con los helicópteros de guerra.',
+            histView: 'Construye la subjetividad traumatizada del capitán Willard desde el primer minuto.'
+          },
+          {
+            name: 'Aldea costera (Ataque aéreo)',
+            x: 300, y: 155,
+            filmView: 'Helicópteros atacando al ritmo de "La cabalgata de las valquirias" de Wagner.',
+            histView: 'Filmada en Filipinas con helicópteros militares reales que pausaban el rodaje para misiones activas.'
+          },
+          {
+            name: 'Complejo de Kurtz (Camboya)',
+            x: 395, y: 105,
+            filmView: 'Territorio fuera de la cadena de mando oficial donde colapsa la misión.',
+            histView: 'Adapta "El corazón de las tinieblas" de Joseph Conrad trasladando la crítica colonial al sudeste asiático.'
+          }
+        ]
+      }
+    };
+
+    let currentARMovie = 'lo-que-el-viento';
+    let currentARPinIdx = 0;
+    function renderARMap() {
+      const data = AR_DATA[currentARMovie];
+      document.getElementById('ar-hud-title').textContent = data.hudTitle;
+      document.getElementById('ar-hud-sub').textContent = data.hudSub;
+
+      document.getElementById('ar-legend').innerHTML = data.legend.map(item => `
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:${item.color};"></span>
+          <span>${item.label}</span>
+        </div>
+      `).join('');
+
+      const pinsContainer = document.getElementById('ar-pins');
+      pinsContainer.innerHTML = '';
+      data.pins.forEach((pin, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pin-choice';
+        b.textContent = `${idx + 1}. ${pin.name}`;
+        b.setAttribute('aria-pressed', idx === currentARPinIdx ? 'true' : 'false');
+        b.onclick = () => { currentARPinIdx = idx; renderARMap(); };
+        pinsContainer.appendChild(b);
+      });
+
+      const showMain = document.getElementById('chk-confed').checked;
+      const showInst = document.getElementById('chk-union').checked;
+      const showDisp = document.getElementById('chk-jimcrow').checked;
+
+      const pinsSVG = data.pins.map((p, idx) => {
+        const isSel = idx === currentARPinIdx;
+        const r = isSel ? 12 : 8;
+        const fill = isSel ? '#ff78aa' : '#7de3cf';
+        return `
+          <g style="cursor:pointer" onclick="selectPinFromSVG(${idx})">
+            <circle cx="${p.x}" cy="${p.y}" r="${r + 7}" fill="${fill}" opacity="0.24"></circle>
+            <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="#0a0b10" stroke-width="2"></circle>
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#0a0b10" font-size="10" font-weight="bold">${idx + 1}</text>
+            <text x="${p.x}" y="${p.y - 15}" text-anchor="middle" fill="#f7f4ef" font-size="11" font-weight="700">${p.name}</text>
+          </g>
+        `;
+      }).join('');
+
+      document.getElementById('ar-svg-holder').innerHTML = `
+        <svg class="ar-svg-map" viewBox="0 0 600 280" role="img" aria-label="Esquema cartográfico AR de ${data.hudTitle}">
+          <defs>
+            <pattern id="gridAR" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(125,227,207,0.16)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="280" fill="#0b0d14"/>
+          <rect width="600" height="280" fill="url(#gridAR)"/>
+          ${showInst ? `<path d="M120,55 L465,50 L495,125 L145,130 Z" fill="rgba(125,227,207,0.12)" stroke="#7de3cf" stroke-width="1.5" stroke-dasharray="5,4"/>` : ''}
+          ${showMain ? `<path d="M150,135 L465,130 L435,235 L175,230 Z" fill="rgba(255,120,170,0.16)" stroke="#ff78aa" stroke-width="2"/>` : ''}
+          ${showDisp ? `<path d="M205,115 L410,110 L390,210 L220,205 Z" fill="none" stroke="#ffce7e" stroke-width="2" stroke-dasharray="3,4"/>` : ''}
+          <polyline points="${data.pins.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="#ffce7e" stroke-width="2" stroke-dasharray="4,4"/>
+          ${pinsSVG}
+        </svg>
+      `;
+
+      const activePin = data.pins[currentARPinIdx];
+      document.getElementById('ar-pin-detail').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="kicker" style="margin:0;color:var(--neon-amber);">PUNTO ${currentARPinIdx + 1} DE ${data.pins.length}</span>
+          <button class="small-action" data-read-pin type="button">Escuchar contraste</button>
+        </div>
+        <h4 style="font:700 1.15rem/1.2 var(--font-display);">${activePin.name}</h4>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <strong style="color:var(--neon-cyan);display:block;margin-bottom:.2rem;">En la escena:</strong>
+            <span>${activePin.filmView}</span>
+          </div>
+          <div class="compare-box">
+            <strong style="color:var(--neon-magenta);display:block;margin-bottom:.2rem;">Contexto histórico:</strong>
+            <span>${activePin.histView}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPinFromSVG(idx) {
+      currentARPinIdx = idx;
+      renderARMap();
+    }
+
+    function applyARTransform() {
+      const rot = document.getElementById('rng-rot').value;
+      const tilt = document.getElementById('rng-tilt').value;
+      const scale = document.getElementById('rng-scale').value;
+      document.getElementById('lbl-rot').textContent = `${rot}°`;
+      document.getElementById('lbl-tilt').textContent = `${tilt}°`;
+      document.getElementById('lbl-scale').textContent = `${Number(scale).toLocaleString("es-MX", {maximumFractionDigits:2})}x`;
+      document.getElementById('ar-map-plane').style.transform = `rotateX(${tilt}deg) rotateZ(${rot}deg) scale(${scale})`;
+    }
+
+    const LAB_SCENES = [
+      {
+        movie: 'Lo que el viento se llevó · 1939',
+        title: 'El juramento de Scarlett en Tara',
+        film: 'La cámara baja el ángulo para recortar la silueta de Scarlett contra el cielo dramático mientras suena la partitura épica de Max Steiner. El espectador siente admiración por su supervivencia individual.',
+        context: 'El encuadre muestra la tierra roja de Georgia como propiedad privada en riesgo, dejando fuera de campo a las personas esclavizadas que cultivaron ese mismo suelo antes de 1861 sin derechos ni salario.',
+        question: '¿Cómo cambia la emoción de la escena si leemos el fotograma pensando en quienes trabajaban la tierra?'
+      },
+      {
+        movie: 'El nacimiento de una nación · 1915',
+        title: 'La cabalgata hacia la cabaña sitiada',
+        film: 'Griffith acelera el montaje alternando rostros asustados dentro de la cabaña con jinetes galopando, generando urgencia narrativa para que lleguen a tiempo.',
+        context: 'Esa tensión formal manipula al público para celebrar al Ku Klux Klan, una organización terrorista creada para impedir el voto y los derechos civiles tras la abolición de la esclavitud.',
+        question: '¿Puede separarse el ritmo del montaje de la identidad política que Griffith asigna a los héroes?'
+      },
+      {
+        movie: 'Haz lo correcto · 1989',
+        title: 'El muro de la fama en la pizzería',
+        film: 'Sal defiende su derecho como dueño del local a exhibir únicamente fotografías de figuras italoestadounidenses en su pared.',
+        context: 'Buggin Out señala que la clientela que sostiene económicamente el negocio en Bedford-Stuyvesant es afroamericana, transformando una pared decorativa en una disputa sobre pertenencia comunitaria.',
+        question: '¿Quién tiene derecho a decidir qué memorias se exhiben en un espacio comercial que funciona como centro del barrio?'
+      },
+      {
+        movie: 'Apocalipsis ahora · 1979',
+        title: 'El asalto aéreo con música de Wagner',
+        film: 'Desde los helicópteros, "La cabalgata de las valquirias" convierte la incursión militar en una coreografía operística de gran escala.',
+        context: 'Al cortar hacia la aldea en tierra, donde niños escolares corren antes del bombardeo, la misma música deja de sonar épica para revelar el terror de la población civil.',
+        question: '¿Qué efecto produce escuchar una misma pieza musical desde el helicóptero y desde el patio de la escuela?'
+      }
+    ];
+
+    let activeLabIdx = 0;
+    let activeLabLens = 'film';
+
+    function initLab() {
+      const list = document.getElementById('lab-scene-list');
+      LAB_SCENES.forEach((sc, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lab-scene-btn' + (idx === 0 ? ' active' : '');
+        btn.innerHTML = `<span class="kicker" style="margin:0;font-size:.7rem;">${sc.movie}</span><strong style="font-size:.98rem;">${sc.title}</strong>`;
+        btn.onclick = () => {
+          activeLabIdx = idx;
+          document.querySelectorAll('.lab-scene-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+          renderLabStage();
+        };
+        list.appendChild(btn);
+      });
+      renderLabStage();
+    }
+
+    function setLabLens(lens) {
+      activeLabLens = lens;
+      document.getElementById('lens-film').classList.toggle('active', lens === 'film');
+      const ctxBtn = document.getElementById('lens-context');
+      ctxBtn.classList.toggle('active', lens === 'context');
+      ctxBtn.classList.toggle('context-mode', lens === 'context');
+      renderLabStage();
+    }
+
+    function renderLabStage() {
+      const sc = LAB_SCENES[activeLabIdx];
+      document.getElementById('lab-movie-badge').textContent = sc.movie;
+      document.getElementById('lab-scene-title').textContent = sc.title;
+      document.getElementById('lab-scene-text').textContent = activeLabLens === 'film' ? sc.film : sc.context;
+      document.getElementById('lab-scene-question').textContent = sc.question;
+    }
+
+    const PODCAST_EXTRACTS = [
+      {
+        tag: 'Extracto 01 · Punto de vista',
+        title: 'La nostalgia como filtro histórico',
+        text: 'Cuando una película nos pide llorar por la pérdida de una mansión, también nos pide olvidar quién construyó sus muros y bajo qué régimen de trabajo.'
+      },
+      {
+        tag: 'Extracto 02 · Recepción',
+        title: 'Hattie McDaniel y la sala segregada',
+        text: 'En 1940, la Academia premió su interpretación de Mammy, pero las leyes del hotel Ambassador la obligaron a sentarse lejos del resto del elenco.'
+      },
+      {
+        tag: 'Extracto 03 · Exhibición hoy',
+        title: 'Contextualizar no es censurar',
+        text: 'Acompañar una obra clásica con una presentación histórica permite verla completa sin renunciar a las preguntas críticas del presente.'
+      }
+    ];
+
+    function initPodcast() {
+      const grid = document.getElementById('extracts-grid');
+      PODCAST_EXTRACTS.forEach(ext => {
+        const card = document.createElement('article');
+        card.className = 'neon-panel extract-card';
+        card.innerHTML = `
+          <div>
+            <span class="kicker" style="font-size:.72rem;">${ext.tag}</span>
+            <h4 style="font:600 1.25rem/1.2 var(--font-display);margin-bottom:.45rem;">${ext.title}</h4>
+            <p class="extract-paragraphs">${ext.text}</p>
+          </div>
+          <div class="action-line">
+            <button class="btn btn-outline-neon btn-sm" onclick="speakText('${ext.title}. ${ext.text}')">Escuchar extracto</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('spotify-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const url = document.getElementById('spotify-url-input').value.trim();
+        const match = url.match(/open\.spotify\.com\/(episode|show|track)\/([a-zA-Z0-9]+)/);
+        const feedback = document.getElementById('spotify-feedback');
+        const player = document.getElementById('spotify-player');
+        if (!match) {
+          feedback.textContent = 'Ingresa un enlace válido de episodio o programa de Spotify.';
+          return;
+        }
+        player.innerHTML = `<iframe src="https://open.spotify.com/embed/${match[1]}/${match[2]}?theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+        feedback.textContent = 'Reproductor de Spotify cargado.';
+      });
+    }
+
+    const PHASE_DURATIONS = [180, 300, 420];
+    const PHASE_LABELS = [
+      'Momento 1 · Mira (3 minutos)',
+      'Momento 2 · Comprende (5 minutos)',
+      'Momento 3 · Decide (7 minutos)'
+    ];
+    let aulaMovie = 'lo-que-el-viento';
+    let aulaPhase = 0;
+    let aulaSeconds = 180;
+    let aulaInterval = null;
+
+    function initAula() {
+      const sel = document.getElementById('aula-movie-select');
+      Object.entries(MOVIES_META).forEach(([key, meta]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = `${meta.title} (${meta.year})`;
+        sel.appendChild(opt);
+      });
+
+      const notesEl = document.getElementById('aula-notes');
+      notesEl.value = localStorage.getItem('cinecontexto_notes') || '';
+      notesEl.addEventListener('input', () => localStorage.setItem('cinecontexto_notes', notesEl.value));
+      renderAulaGuide();
+    }
+
+    function updateAulaMovie(key) {
+      aulaMovie = key;
+      renderAulaGuide();
+    }
+
+    function selectAulaPhase(idx) {
+      pauseAulaTimer();
+      aulaPhase = idx;
+      aulaSeconds = PHASE_DURATIONS[idx];
+      document.querySelectorAll('.phase-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.getElementById('aula-phase-badge').textContent = PHASE_LABELS[idx];
+      updateTimerDigits();
+      renderAulaGuide();
+    }
+
+    function renderAulaGuide() {
+      const phaseData = MOVIES_META[aulaMovie].aulaPhases[aulaPhase];
+      document.getElementById('aula-guide-box').innerHTML = `
+        <span class="kicker" style="margin:0;">Consigna activa · ${MOVIES_META[aulaMovie].title}</span>
+        <h3 style="font:600 1.45rem/1.2 var(--font-display);">${phaseData.title}</h3>
+        <p style="font-size:1rem;color:#e8e4ec;line-height:1.6;">${phaseData.prompt}</p>
+      `;
+    }
+
+    function updateTimerDigits() {
+      const m = String(Math.floor(aulaSeconds / 60)).padStart(2, '0');
+      const s = String(aulaSeconds % 60).padStart(2, '0');
+      document.getElementById('aula-timer-digits').textContent = `${m}:${s}`;
+    }
+
+    function startAulaTimer() {
+      if (aulaInterval) return;
+      aulaInterval = setInterval(() => {
+        if (aulaSeconds > 0) {
+          aulaSeconds--;
+          updateTimerDigits();
+        } else {
+          pauseAulaTimer();
+          showToast('Tiempo del momento finalizado');
+        }
+      }, 1000);
+    }
+
+    function pauseAulaTimer() {
+      clearInterval(aulaInterval);
+      aulaInterval = null;
+    }
+
+    function resetAulaTimer() {
+      pauseAulaTimer();
+      aulaSeconds = PHASE_DURATIONS[aulaPhase];
+      updateTimerDigits();
+    }
+
+    function copyAulaNotes() {
+      const txt = `CineContexto · ${MOVIES_META[aulaMovie].title}
+${document.getElementById('aula-notes').value}`;
+      navigator.clipboard?.writeText(txt);
+      showToast('Notas copiadas al portapapeles');
+    }
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '¿Qué organización encabezó las protestas contra El nacimiento de una nación desde su estreno en 1915?',
+        options: ['La NAACP (Asociación Nacional para el Progreso de las Personas de Color)', 'La Academia de Artes y Ciencias Cinematográficas', 'El Festival de Cannes'],
+        answer: 0,
+        rec: 'El nacimiento de una nación (1915)'
+      },
+      {
+        q: '¿Qué sucedió en 2020 con la exhibición de Lo que el viento se llevó en HBO Max?',
+        options: ['Se destruyeron las copias originales', 'Se repuso acompañada de una introducción histórica de Jacqueline Stewart', 'Se regrabó el final de la película'],
+        answer: 1,
+        rec: 'Lo que el viento se llevó (1939)'
+      },
+      {
+        q: '¿Por qué estuvo fuera de los cines británicos La naranja mecánica entre 1973 y 2000?',
+        options: ['Por prohibición directa del Parlamento', 'Porque Stanley Kubrick solicitó su retiro tras amenazas y polémica en prensa', 'Porque se perdió el negativo en inglés'],
+        answer: 1,
+        rec: 'La naranja mecánica (1971)'
+      },
+      {
+        q: 'En Haz lo correcto (1989), ¿qué objeto desencadena el conflicto en la pizzería de Sal?',
+        options: ['El precio de las entregas', 'Los retratos del muro de la fama sin representación del barrio negro', 'El horario de cierre'],
+        answer: 1,
+        rec: 'Haz lo correcto (1989)'
+      },
+      {
+        q: '¿De dónde provenían los helicópteros usados en el rodaje de Apocalipsis ahora?',
+        options: ['Eran maquetas digitales', 'De las fuerzas armadas de Filipinas, que incluso pausaban el rodaje para operaciones reales', 'De una colección privada en California'],
+        answer: 1,
+        rec: 'Apocalipsis ahora (1979)'
+      },
+      {
+        q: 'En Joker (2019), ¿qué servicio institucional desaparece por recortes presupuestarios?',
+        options: ['El transporte subterráneo', 'El consultorio de atención social al que acudía Arthur Fleck', 'La estación de televisión'],
+        answer: 1,
+        rec: 'Joker (2019)'
+      }
+    ];
+
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderQuiz() {
+      const item = QUIZ_QUESTIONS[quizIdx];
+      quizAnswered = false;
+      document.getElementById('quiz-progress').textContent = `Pregunta ${quizIdx + 1} de ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-question').textContent = item.q;
+      document.getElementById('quiz-feedback').textContent = '';
+      document.getElementById('quiz-next-btn').hidden = true;
+
+      const box = document.getElementById('quiz-options');
+      box.innerHTML = '';
+      item.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-option';
+        b.textContent = opt;
+        b.onclick = () => checkQuizAnswer(i, b);
+        box.appendChild(b);
+      });
+    }
+
+    function checkQuizAnswer(idx, btn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = QUIZ_QUESTIONS[quizIdx];
+      const all = document.querySelectorAll('.quiz-option');
+      if (idx === item.answer) {
+        btn.classList.add('correct');
+        quizScore++;
+        document.getElementById('quiz-feedback').textContent = '¡Correcto! Dato histórico verificado.';
+      } else {
+        btn.classList.add('wrong');
+        all[item.answer].classList.add('correct');
+        document.getElementById('quiz-feedback').textContent = 'Revisa la respuesta marcada en verde para contrastar el contexto.';
+        document.getElementById('ticket-rec').textContent = item.rec;
+      }
+      document.getElementById('ticket-score').textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+      if (quizIdx < QUIZ_QUESTIONS.length - 1) {
+        document.getElementById('quiz-next-btn').hidden = false;
+      } else {
+        document.getElementById('quiz-feedback').textContent += ` · Completaste el recorrido con ${quizScore} de ${QUIZ_QUESTIONS.length} aciertos.`;
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < QUIZ_QUESTIONS.length - 1) {
+        quizIdx++;
+        renderQuiz();
+      }
+    }
+
+    function resetQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      document.getElementById('ticket-score').textContent = `0 / ${QUIZ_QUESTIONS.length}`;
+      renderQuiz();
+    }
+
+    function updateTicketPreview() {
+      const val = document.getElementById('ticket-name-input').value.trim();
+      document.getElementById('ticket-holder').textContent = val || 'Invitado/a de Cineclub';
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Tu navegador no soporta lectura en voz alta.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').trim());
+      utter.lang = 'es-MX';
+      utter.rate = 1.02;
+      const stopBtn = document.getElementById('global-stop');
+      utter.onstart = () => { stopBtn.hidden = false; };
+      utter.onend = () => { stopBtn.hidden = true; };
+      utter.onerror = () => { stopBtn.hidden = true; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('global-stop').hidden = true;
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById('toast-stack');
+      const div = document.createElement('div');
+      div.className = 'toast-msg';
+      div.textContent = msg;
+      stack.appendChild(div);
+      setTimeout(() => div.remove(), 3400);
+    }
+
+    document.getElementById('copy-site').onclick = () => {
+      navigator.clipboard?.writeText('https://cinecontextoapp.netlify.app/#alex-3d');
+      showToast('Enlace de CineContexto copiado');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initVideocapsula();
+      initCatalog();
+
+      initLab();
+      initPodcast();
+      initAula();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

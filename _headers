@@ -1,0 +1,53 @@
+/*
+  Permissions-Policy: camera=(self), accelerometer=(self), gyroscope=(self), xr-spatial-tracking=(self)
+/assets/ar/mapas/apocalipsis-ahora.glb
+  Content-Type: model/gltf-binary
+/assets/ar/mapas/haz-lo-correcto.glb
+  Content-Type: model/gltf-binary
+/assets/ar/mapas/joker.glb
+  Content-Type: model/gltf-binary
+/assets/ar/mapas/lo-que-el-viento.glb
+  Content-Type: model/gltf-binary
+/assets/ar/mapas/nacimiento-nacion.glb
+  Content-Type: model/gltf-binary
+/assets/ar/mapas/naranja-mecanica.glb
+  Content-Type: model/gltf-binary
+/assets/ar/scarlett.glb
+  Content-Type: model/gltf-binary
+/assets/ar/mapas/apocalipsis-ahora.usdz
+  Content-Type: model/vnd.usdz+zip
+/assets/ar/mapas/haz-lo-correcto.usdz
+  Content-Type: model/vnd.usdz+zip
+/assets/ar/mapas/joker.usdz
+  Content-Type: model/vnd.usdz+zip
+/assets/ar/mapas/lo-que-el-viento.usdz
+  Content-Type: model/vnd.usdz+zip
+/assets/ar/mapas/nacimiento-nacion.usdz
+  Content-Type: model/vnd.usdz+zip
+/assets/ar/mapas/naranja-mecanica.usdz
+  Content-Type: model/vnd.usdz+zip
+/assets/ar/scarlett.usdz
+  Content-Type: model/vnd.usdz+zip
+
+/assets/ar/personajes/joker.glb
+  Content-Type: model/gltf-binary
+/assets/ar/personajes/joker.mp3
+  Content-Type: audio/mpeg
+/assets/ar/personajes/alex.glb
+  Content-Type: model/gltf-binary
+/assets/ar/personajes/alex.mp3
+  Content-Type: audio/mpeg
+
+/personajes.html
+  Cache-Control: no-cache, must-revalidate
+/index.html
+  Cache-Control: no-cache, must-revalidate
+/assets/ar/visor.js
+  Cache-Control: no-cache, must-revalidate
+
+/
+  Cache-Control: no-cache, must-revalidate
+/assets/ar/experiencia.js
+  Cache-Control: no-cache, must-revalidate
+/assets/ar/experiencia.css
+  Cache-Control: no-cache, must-revalidate

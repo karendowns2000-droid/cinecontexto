@@ -1,0 +1,4 @@
+CineContexto — visor móvil
+Publica el contenido del ZIP en el sitio existente de Netlify, con index.html y assets/ en la raíz.
+QR: https://cinecontextoapp.netlify.app/#alex-3d
+Scarlett sin voz. Joker y Alex: mismos GLB, siete clips originales y mismos audios. Visor móvil: pulsa Visor móvil a pantalla completa, luego Cámara y Escuchar voz. Usa Safari o Chrome en HTTPS y autoriza la cámara. Cámara integrada = superposición, no anclaje al suelo. Visor nativo: disponibilidad y reproducción dependen del dispositivo; iOS Quick Look de Scarlett usa el USDZ original. No se garantiza voz o animación en el visor nativo de los otros personajes.
